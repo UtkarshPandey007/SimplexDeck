@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OptiAura — Simplex, Two-Phase, Big-M, Dual Simplex &amp; Sensitivity Suite</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="antialiased selection:bg-fuchsia-200 selection:text-indigo-950">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden midnight-card text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-white/15"></div>
+
+  <!-- Top Floating Navigation -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+    <header class="glass-card rounded-3xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl sunset-card flex items-center justify-center text-white font-extrabold text-base shadow-md">
+          Z*
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-indigo-950 leading-tight">OptiAura</h1>
+          <p class="text-[11px] font-medium text-indigo-900/60">Linear Programming &amp; Sensitivity Suite</p>
+        </div>
+      </div>
+
+      <!-- 5 Method Switcher -->
+      <nav id="method-tabs" class="flex flex-wrap items-center gap-1.5 bg-white/60 p-1.5 rounded-2xl border border-white/80">
+        <button type="button" data-method="simplex" class="method-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Standard Simplex</button>
+        <button type="button" data-method="twophase" class="method-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Two-Phase</button>
+        <button type="button" data-method="bigm" class="method-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Big-M</button>
+        <button type="button" data-method="dual" class="method-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Dual Simplex</button>
+        <button type="button" data-method="sensitivity" class="method-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition">Sensitivity</button>
+      </nav>
+    </header>
+  </div>
+
+  <!-- Main Bento Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Row 1: Sunset Visual Card (Centerpiece) + Midnight Indigo Solution Card -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- Left/Centerpiece: Sunset Gradient Hero & 2D Visualizer (7 cols) -->
+      <div class="lg:col-span-7 rounded-3xl overflow-hidden flex flex-col shadow-xl border border-white/60">
+        <div class="sunset-card p-5 sm:p-6 flex-1 flex flex-col justify-between text-white">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span id="hero-method-pill" class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase pill-glass text-white">
+                Standard Simplex
+              </span>
+              <h2 id="hero-title" class="text-xl sm:text-2xl font-extrabold mt-2 tracking-tight drop-shadow-sm">
+                Feasible Region &amp; Pivot Trajectory
+              </h2>
+              <p id="hero-subtitle" class="text-xs text-white/90 mt-0.5">
+                Bland's anti-cycling rule &middot; Exact rational arithmetic
+              </p>
+            </div>
+            <!-- Presets Dropdown / Pills -->
+            <div class="flex flex-wrap gap-1.5" id="preset-buttons">
+              <button type="button" data-preset="production" class="preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold pill-glass text-white transition">Prod. Mix</button>
+              <button type="button" data-preset="mixed" class="preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold pill-glass text-white transition">Two-Phase / Big-M</button>
+              <button type="button" data-preset="dual_slide" class="preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold pill-glass text-white transition">Dual (Slides)</button>
+              <button type="button" data-preset="sens_slide" class="preset-btn px-2.5 py-1 rounded-full text-[11px] font-semibold pill-glass text-white transition">Sensitivity (Slides)</button>
+            </div>
+          </div>
+
+          <!-- Interactive Translucent Canvas Plot (2D) or High-Dim Objective Bar -->
+          <div class="mt-4 relative h-56 sm:h-60 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-sm overflow-hidden">
+            <canvas id="lp-canvas" class="w-full h-full block"></canvas>
+            <div id="highdim-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+              <div class="text-xs uppercase tracking-widest font-bold text-white/80 mb-2">Multi-Dimensional Model (n &gt; 2)</div>
+              <div id="highdim-bars" class="w-full max-w-md space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dark Midnight Footer Strip -->
+        <div class="midnight-footer px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-4 text-xs">
+            <span class="inline-flex items-center gap-1.5 text-white/85">
+              <span class="w-2.5 h-2.5 rounded-full bg-white/70 inline-block"></span>
+              <span id="footer-iter-count">0 iterations</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-peach-200 text-amber-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block"></span>
+              <span id="footer-pivot-rule">Bland's Rule</span>
+            </span>
+          </div>
+          <div class="inline-flex rounded-xl bg-white/10 p-1 text-[11px] font-semibold">
+            <button id="fmt-frac" type="button" class="px-2.5 py-1 rounded-lg bg-white text-indigo-950 shadow-sm transition">Fractions</button>
+            <button id="fmt-dec" type="button" class="px-2.5 py-1 rounded-lg text-white/80 hover:text-white transition">Decimals</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Midnight Indigo Dark Dashboard Card (5 cols) -->
+      <div class="lg:col-span-5 midnight-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between border border-white/15">
+        <div class="space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-300 to-pink-400 flex items-center justify-center text-indigo-950 font-bold text-xs shadow">
+                LP
+              </div>
+              <span class="text-sm font-bold tracking-tight text-white/95">Optimal Readout</span>
+            </div>
+            <span id="status-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+              Optimal
+            </span>
+          </div>
+
+          <!-- Big Z* Display -->
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-purple-200/80">Objective Value (Z*)</div>
+            <div id="z-readout" class="text-3xl sm:text-4xl font-extrabold font-mono-math tracking-tight mt-1 text-white">—</div>
+            <div id="status-note" class="text-xs text-purple-100/80 mt-2 leading-relaxed"></div>
+          </div>
+
+          <!-- Decision Variables Grid -->
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-purple-200/75 mb-2.5">Decision Variables</div>
+            <div id="var-readout-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Circular Action Row -->
+        <div class="pt-5 mt-5 border-t border-white/10 flex items-center justify-between gap-2">
+          <button id="btn-copy-summary" type="button" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl pill-glass text-xs font-semibold text-white transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Result
+          </button>
+          <button id="btn-quick-sens" type="button" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-fuchsia-400/90 to-amber-300/90 text-indigo-950 text-xs font-bold shadow hover:brightness-105 transition">
+            Sensitivity Lab &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: Frosted Glass Model Formulation Builder -->
+    <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-indigo-950">Model Formulation</h2>
+          <p class="text-xs text-indigo-900/60">Edit objective coefficients, constraint signs, or load an example above</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-900/80">
+            Variables
+            <select id="num-vars" class="rounded-xl border border-purple-200 bg-white/90 px-2.5 py-1.5 text-indigo-950 font-bold focus:outline-none focus:ring-2 focus:ring-purple-400">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1.5 font-semibold text-indigo-900/80">
+            Constraints
+            <select id="num-cons" class="rounded-xl border border-purple-200 bg-white/90 px-2.5 py-1.5 text-indigo-950 font-bold focus:outline-none focus:ring-2 focus:ring-purple-400">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Objective Row -->
+      <div class="rounded-2xl bg-white/65 border border-purple-100 p-4 flex flex-wrap items-center gap-3">
+        <select id="obj-sense" class="rounded-xl sunset-btn text-white text-xs font-extrabold px-3.5 py-2 focus:outline-none cursor-pointer">
+          <option value="max" class="text-indigo-950">MAXIMIZE</option>
+          <option value="min" class="text-indigo-950">MINIMIZE</option>
+        </select>
+        <span class="font-mono-math text-sm font-bold text-indigo-950">Z =</span>
+        <div id="obj-inputs" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- Constraints Matrix -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-900/50">Subject To</span>
+          <span id="nonneg-label" class="font-mono-math text-xs font-semibold text-indigo-900/60">x₁, x₂ &ge; 0</span>
+        </div>
+        <div id="constraints-container" class="space-y-2 overflow-x-auto custom-scroll pb-1"></div>
+      </div>
+
+      <!-- Solve / Clear Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-purple-100/80">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-solve" type="button" class="sunset-btn inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl text-white font-bold text-sm transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            Solve Model
+          </button>
+          <button id="btn-clear" type="button" class="px-4 py-2.5 rounded-2xl bg-white/80 hover:bg-white border border-purple-200/80 text-indigo-900 font-semibold text-sm transition">
+            Reset
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[11px]">
+          <button type="button" data-preset="unbounded" class="preset-btn px-3 py-1.5 rounded-xl bg-amber-50/90 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-semibold transition">Test Unbounded</button>
+          <button type="button" data-preset="infeasible" class="preset-btn px-3 py-1.5 rounded-xl bg-rose-50/90 hover:bg-rose-100 text-rose-800 border border-rose-200/80 font-semibold transition">Test Infeasible</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: Interactive Sensitivity Analysis Lab (visible when Sensitivity tab selected) -->
+    <section id="sensitivity-section" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-purple-100">
+        <div>
+          <h2 class="text-base font-extrabold text-indigo-950">Sensitivity Analysis Lab</h2>
+          <p class="text-xs text-indigo-900/60">All 5 post-optimality operations from your MATLAB suite (with degenerate &Delta;a<sub>rk</sub> &amp; symbolic -M fixes)</p>
+        </div>
+        <div class="inline-flex flex-wrap gap-1.5 bg-white/70 p-1 rounded-2xl border border-purple-100" id="sens-subtabs">
+          <button type="button" data-stab="rhs" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">1. RHS (&Delta;b<sub>k</sub>)</button>
+          <button type="button" data-stab="cost" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">2. Cost (&Delta;c<sub>k</sub>)</button>
+          <button type="button" data-stab="ark" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">3. Element (&Delta;a<sub>rk</sub>)</button>
+          <button type="button" data-stab="addvar" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">4. Add Variable</button>
+          <button type="button" data-stab="delvar" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">5. Delete Variable</button>
+        </div>
+      </div>
+
+      <div id="sens-content" class="space-y-4"></div>
+    </section>
+
+    <!-- Row 4: Step-by-Step Tableau Deck -->
+    <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-purple-100">
+        <div>
+          <h2 class="text-base font-extrabold text-indigo-950">Step-by-Step Tableaus</h2>
+          <p class="text-xs text-indigo-900/60">Every pivot row, pivot column, ratio test, and reduced-cost row</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-white/75 p-1 border border-purple-100 text-xs font-semibold">
+            <button id="view-step" type="button" class="px-3 py-1 rounded-lg bg-indigo-950 text-white shadow-sm transition">Step-by-Step</button>
+            <button id="view-all" type="button" class="px-3 py-1 rounded-lg text-indigo-900/70 hover:text-indigo-950 transition">Show All</button>
+          </div>
+
+          <div id="step-controls" class="inline-flex items-center gap-1.5">
+            <button id="btn-prev" type="button" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white border border-purple-200/80 text-xs font-bold text-indigo-950 disabled:opacity-40 transition">&larr; Prev</button>
+            <span id="step-indicator" class="px-2.5 py-1 text-xs font-mono-math font-bold text-indigo-950">1 / 1</span>
+            <button id="btn-next" type="button" class="px-3 py-1.5 rounded-xl bg-white/80 hover:bg-white border border-purple-200/80 text-xs font-bold text-indigo-950 disabled:opacity-40 transition">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs text-indigo-900/70 font-medium">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-200 border border-purple-300 inline-block"></span>Entering Column</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-200 border border-orange-300 inline-block"></span>Leaving Row</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-900 inline-block"></span>Pivot Element</span>
+      </div>
+
+      <div id="preprocessing-notes" class="hidden rounded-2xl bg-white/60 border border-purple-100 px-4 py-3 text-xs text-indigo-900/80 space-y-1"></div>
+      <div id="tableaus-container" class="space-y-6"></div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center text-xs text-indigo-900/55">
+    OptiAura &middot; Built from your C++ &amp; MATLAB Optimization Techniques Suite &middot; Exact Rational + Symbolic Big-M Engine
+  </footer>
+
+  <script defer src="./js/math-engine.js"></script>
+  <script defer src="./js/lp-solvers.js"></script>
+  <script defer src="./js/sensitivity.js"></script>
+  <script defer src="./js/canvas-plot.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
