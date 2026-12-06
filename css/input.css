@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-lavender: #efe6fb;
+  --bg-blush: #fdeef6;
+  --bg-periwinkle: #e7e9fc;
+  --midnight-top: #655096;
+  --midnight-mid: #322c69;
+  --midnight-bot: #1b2152;
+  --sunset-top: #c287f7;
+  --sunset-mid: #f693b8;
+  --sunset-bot: #ffbe96;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #1e1b4b;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(255, 206, 184, 0.55) 0%, transparent 42%),
+    radial-gradient(circle at 86% 18%, rgba(203, 166, 247, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 50% 88%, rgba(249, 179, 214, 0.48) 0%, transparent 50%),
+    linear-gradient(135deg, #f5eefc 0%, #ebe2fa 48%, #fcecf5 100%);
+  background-attachment: fixed;
+}
+
+.font-mono-math {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Frosted Glass Card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 22px 46px -18px rgba(68, 49, 128, 0.16), 0 4px 12px -4px rgba(68, 49, 128, 0.06);
+}
+
+/* Sunset Orchid-to-Peach Hero Card */
+.sunset-card {
+  background: linear-gradient(160deg, #b680f5 0%, #f18fb5 52%, #ffbe94 100%);
+  box-shadow: 0 24px 50px -16px rgba(173, 107, 204, 0.42);
+}
+
+/* Deep Midnight-Plum Dashboard Card */
+.midnight-card {
+  background: linear-gradient(155deg, #6b549a 0%, #352d6b 48%, #1a2152 100%);
+  box-shadow: 0 26px 52px -16px rgba(27, 33, 82, 0.46);
+  color: #ffffff;
+}
+
+.midnight-footer {
+  background: linear-gradient(90deg, #1b2254 0%, #272763 100%);
+}
+
+.pill-glass {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(10px);
+}
+
+.pill-glass:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.sunset-btn {
+  background: linear-gradient(135deg, #a76bf2 0%, #f07fa9 55%, #ffad82 100%);
+  box-shadow: 0 10px 24px -8px rgba(232, 118, 168, 0.65);
+}
+
+.sunset-btn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.pivot-col {
+  background-color: rgba(192, 132, 252, 0.16);
+}
+
+.pivot-row {
+  background-color: rgba(255, 184, 148, 0.26);
+}
+
+.pivot-elem {
+  background: linear-gradient(135deg, #352d6b 0%, #7c4dff 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: rgba(139, 92, 246, 0.08);
+  border-radius: 999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.32);
+  border-radius: 999px;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.45;
+}

@@ -161,6 +161,7 @@ function renderFormInputs() {
     grp.className = 'inline-flex items-center gap-1';
     const inp = document.createElement('input');
     inp.type = 'number'; inp.step = 'any'; inp.value = state.obj[j];
+    inp.setAttribute('aria-label', `Objective coefficient for x${j + 1}`);
     inp.className = 'w-16 sm:w-20 px-2 py-1.5 rounded-xl border border-purple-200 bg-white text-sm font-mono-math text-center text-indigo-950 font-semibold focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
     inp.addEventListener('input', e => { state.obj[j] = parseFloat(e.target.value) || 0; });
     const lbl = document.createElement('span');
@@ -194,6 +195,7 @@ function renderFormInputs() {
       }
       const inp = document.createElement('input');
       inp.type = 'number'; inp.step = 'any'; inp.value = con.coeffs[j];
+      inp.setAttribute('aria-label', `Constraint ${i + 1} coefficient for x${j + 1}`);
       inp.className = 'w-14 sm:w-16 px-1.5 py-1 rounded-xl border border-purple-200/90 bg-white text-sm font-mono-math text-center text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
       inp.addEventListener('input', e => { state.constraints[i].coeffs[j] = parseFloat(e.target.value) || 0; });
       const lbl = document.createElement('span');
@@ -203,6 +205,7 @@ function renderFormInputs() {
     }
 
     const sel = document.createElement('select');
+    sel.setAttribute('aria-label', `Constraint ${i + 1} inequality sign`);
     sel.className = 'rounded-xl border border-purple-200 bg-purple-50 px-2 py-1 text-sm font-mono-math font-extrabold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
     [['<=', '≤'], ['>=', '≥'], ['=', '=']].forEach(([val, txt]) => {
       const opt = document.createElement('option');
@@ -215,6 +218,7 @@ function renderFormInputs() {
 
     const rhsInp = document.createElement('input');
     rhsInp.type = 'number'; rhsInp.step = 'any'; rhsInp.value = con.rhs;
+    rhsInp.setAttribute('aria-label', `Constraint ${i + 1} right-hand side`);
     rhsInp.className = 'w-16 sm:w-20 px-2 py-1 rounded-xl border border-purple-200 bg-white text-sm font-mono-math text-center font-bold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
     rhsInp.addEventListener('input', e => { state.constraints[i].rhs = parseFloat(e.target.value) || 0; });
     row.appendChild(rhsInp);

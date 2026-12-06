@@ -3,13 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OptiAura — Simplex, Two-Phase, Big-M, Dual Simplex &amp; Sensitivity Suite</title>
+  <title>OptiAura — Linear Programming &amp; Sensitivity Analysis Suite</title>
+  <meta name="description" content="OptiAura is a free online Linear Programming &amp; Sensitivity Analysis solver supporting Standard Simplex, Two-Phase, Big-M, Dual Simplex, 2D feasible region plotting, and exact rational arithmetic." />
+  <meta name="keywords" content="OptiAura, linear programming solver, simplex method calculator, two-phase simplex, big-m method, dual simplex, sensitivity analysis, operations research" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://optiaura.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="OptiAura" />
+  <meta property="og:title" content="OptiAura — Linear Programming &amp; Sensitivity Analysis Suite" />
+  <meta property="og:description" content="Solve Linear Programming problems step by step with Standard Simplex, Two-Phase, Big-M, Dual Simplex, Sensitivity Analysis, and 2D feasible region plotting." />
+  <meta property="og:url" content="https://optiaura.vercel.app/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="OptiAura — Linear Programming &amp; Sensitivity Analysis Suite" />
+  <meta name="twitter:description" content="Free online Simplex, Two-Phase, Big-M, Dual Simplex, and Sensitivity Analysis suite with exact rational arithmetic." />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="./css/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "OptiAura",
+    "url": "https://optiaura.vercel.app/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "description": "Interactive Linear Programming and Sensitivity Analysis solver supporting Standard Simplex, Two-Phase, Big-M, Dual Simplex, and 2D feasible region plotting."
+  }
+  </script>
 </head>
 <body class="antialiased selection:bg-fuchsia-200 selection:text-indigo-950">
 
@@ -175,7 +198,8 @@
 
       <!-- Objective Row -->
       <div class="rounded-2xl bg-white/65 border border-purple-100 p-4 flex flex-wrap items-center gap-3">
-        <select id="obj-sense" class="rounded-xl sunset-btn text-white text-xs font-extrabold px-3.5 py-2 focus:outline-none cursor-pointer">
+        <label for="obj-sense" class="sr-only">Optimization sense</label>
+        <select id="obj-sense" aria-label="Optimization sense" class="rounded-xl sunset-btn text-white text-xs font-extrabold px-3.5 py-2 focus:outline-none cursor-pointer">
           <option value="max" class="text-indigo-950">MAXIMIZE</option>
           <option value="min" class="text-indigo-950">MINIMIZE</option>
         </select>
