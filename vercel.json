@@ -3,10 +3,10 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/simplex", "destination": "/solver.html" },
-    { "source": "/twophase", "destination": "/solver.html" },
-    { "source": "/bigm", "destination": "/solver.html" },
-    { "source": "/dual", "destination": "/solver.html" },
-    { "source": "/sensitivity", "destination": "/solver.html" }
+    { "source": "/simplex", "destination": "/solver" },
+    { "source": "/twophase", "destination": "/solver" },
+    { "source": "/bigm", "destination": "/solver" },
+    { "source": "/dual", "destination": "/solver" },
+    { "source": "/sensitivity", "destination": "/solver" }
   ]
 }
