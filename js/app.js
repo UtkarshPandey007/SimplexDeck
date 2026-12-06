@@ -607,7 +607,7 @@ function updateBugReportLink() {
     '<!-- What did you expect instead? -->'
   ].join('\n');
   const params = new URLSearchParams({ labels: 'bug', body });
-  link.href = `https://github.com/UtkarshPandey007/OptiAura/issues/new?${params.toString()}`;
+  link.href = `https://github.com/UtkarshPandey007/SimplexDeck/issues/new?${params.toString()}`;
 }
 
 function getNumericProblem() {
