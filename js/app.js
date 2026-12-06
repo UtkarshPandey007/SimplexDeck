@@ -559,6 +559,36 @@ function renderTableaus() {
   }
 }
 
+function updateBugReportLink() {
+  const link = document.getElementById('btn-report-bug');
+  if (!link) return;
+  const res = state.result;
+  const objStr = `${state.sense.toUpperCase()} Z = ${state.obj.map((c, j) => `${c} x${j + 1}`).join(' + ')}`;
+  const consStr = state.constraints
+    .map((con, i) => `C${i + 1}: ${con.coeffs.map((c, j) => `${c} x${j + 1}`).join(' + ')} ${con.op} ${con.rhs}`)
+    .join('\n');
+  const statusStr = res
+    ? `${res.status}${res.status === 'optimal' && res.optimalZ ? ` (Z* = ${res.optimalZ.toStr(state.numFormat)})` : ''}`
+    : 'not solved';
+  const body = [
+    '### Describe the bug',
+    '<!-- What went wrong? -->',
+    '',
+    '### Model Snapshot (auto-filled)',
+    `- **Method:** ${METHOD_META[state.method].label}`,
+    `- **Objective:** ${objStr}`,
+    `- **Status:** ${statusStr}`,
+    '```text',
+    consStr,
+    '```',
+    '',
+    '### Expected behavior',
+    '<!-- What did you expect instead? -->'
+  ].join('\n');
+  const params = new URLSearchParams({ labels: 'bug', body });
+  link.href = `https://github.com/UtkarshPandey007/OptiAura/issues/new?${params.toString()}`;
+}
+
 function runAndRender() {
   state.result = solveLP({
     sense: state.sense,
@@ -571,6 +601,7 @@ function runAndRender() {
   renderHeroVisual();
   renderSensitivitySection();
   renderTableaus();
+  updateBugReportLink();
 }
 
 function loadPreset(key) {
