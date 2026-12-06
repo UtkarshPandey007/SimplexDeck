@@ -318,7 +318,7 @@ function solveLP(problem, method) {
     if (sense !== 'max' || constraints.some(c => c.op !== '<=' || c.rhs < 0)) {
       return {
         status: 'sens_requires_max_le',
-        message: 'Post-optimality Sensitivity Analysis (matching sensitivity_analysis.m) requires a MAX problem with all "≤" constraints and RHS ≥ 0.',
+        message: 'Post-optimality Sensitivity Analysis requires a MAX problem with all "≤" constraints and RHS ≥ 0.',
         notes,
         steps: [],
         path2D: []
@@ -438,7 +438,7 @@ function solveLP(problem, method) {
       });
       finalStatus = res.status;
     } else {
-      notes.push('Phase I minimizes W = Σ artificial variables (using Bland\'s rule from two_phase_simplex.cpp).');
+      notes.push('Phase I minimizes W = Σ artificial variables using Bland\'s rule.');
       const p1Costs = vars.map(v => v.type === 'artificial' ? new MVal(F1, F0) : M0);
       const p1Res = solvePrimalCore({
         vars, A, rhs, basis, costs: p1Costs, sense: 'min',

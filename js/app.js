@@ -1,85 +1,12 @@
 /* =========================================================================
-   4. APP STATE, PRESETS, RENDERERS & EVENT LISTENERS
+   4. APP STATE, RENDERERS & EVENT LISTENERS
    ========================================================================= */
-const PRESETS = {
-  production: {
-    method: 'simplex',
-    sense: 'max',
-    numVars: 2,
-    numCons: 3,
-    obj: [40, 30],
-    constraints: [
-      { coeffs: [1, 1], op: '<=', rhs: 12 },
-      { coeffs: [2, 1], op: '<=', rhs: 16 },
-      { coeffs: [0, 1], op: '<=', rhs: 8 }
-    ]
-  },
-  mixed: {
-    method: 'twophase',
-    sense: 'max',
-    numVars: 2,
-    numCons: 3,
-    obj: [3, 5],
-    constraints: [
-      { coeffs: [1, 1], op: '>=', rhs: 4 },
-      { coeffs: [2, 1], op: '=', rhs: 10 },
-      { coeffs: [0, 1], op: '<=', rhs: 6 }
-    ]
-  },
-  dual_slide: {
-    method: 'dual',
-    sense: 'min',
-    numVars: 4,
-    numCons: 3,
-    obj: [6, 7, 3, 5],
-    constraints: [
-      { coeffs: [5, 6, -3, 4], op: '>=', rhs: 12 },
-      { coeffs: [0, 1, 5, -6], op: '>=', rhs: 10 },
-      { coeffs: [2, 5, 1, 1], op: '>=', rhs: 8 }
-    ]
-  },
-  sens_slide: {
-    method: 'sensitivity',
-    sense: 'max',
-    numVars: 4,
-    numCons: 3,
-    obj: [3, 4, 1, 7],
-    constraints: [
-      { coeffs: [8, 3, 4, 1], op: '<=', rhs: 7 },
-      { coeffs: [2, 6, 1, 5], op: '<=', rhs: 3 },
-      { coeffs: [1, 4, 5, 2], op: '<=', rhs: 8 }
-    ]
-  },
-  unbounded: {
-    method: 'simplex',
-    sense: 'max',
-    numVars: 2,
-    numCons: 2,
-    obj: [2, 1],
-    constraints: [
-      { coeffs: [1, -1], op: '<=', rhs: 10 },
-      { coeffs: [2, -1], op: '<=', rhs: 40 }
-    ]
-  },
-  infeasible: {
-    method: 'bigm',
-    sense: 'max',
-    numVars: 2,
-    numCons: 2,
-    obj: [3, 2],
-    constraints: [
-      { coeffs: [1, 1], op: '<=', rhs: 2 },
-      { coeffs: [1, 1], op: '>=', rhs: 5 }
-    ]
-  }
-};
-
 const METHOD_META = {
-  simplex: { label: 'Standard Simplex', sub: 'Bland\'s anti-cycling rule (from standard_simplex.cpp) · Exact fractions', rule: 'Bland\'s Rule' },
-  twophase: { label: 'Two-Phase Simplex', sub: 'Phase I artificial elimination + redundant-row cleanup (from two_phase_simplex.cpp)', rule: 'Bland\'s Rule' },
-  bigm: { label: 'Big-M Method', sub: 'Exact symbolic M arithmetic (zero floating-point penalty drift)', rule: 'Symbolic Big-M' },
-  dual: { label: 'Dual Simplex', sub: 'Dr. Upadhyay\'s slides (from dual_simplex.m) · Most-negative x_B leaves', rule: 'Dual Max Ratio' },
-  sensitivity: { label: 'Sensitivity Analysis', sub: 'All 5 post-optimality modules (from sensitivity_analysis.m) + degenerate fix', rule: 'Post-Optimality' }
+  simplex: { label: 'Standard Simplex', sub: 'Bland\'s anti-cycling rule · Exact rational arithmetic', rule: 'Bland\'s Rule' },
+  twophase: { label: 'Two-Phase Simplex', sub: 'Phase I artificial elimination · Exact rational arithmetic', rule: 'Bland\'s Rule' },
+  bigm: { label: 'Big-M Method', sub: 'Exact symbolic M arithmetic · Zero floating-point drift', rule: 'Symbolic Big-M' },
+  dual: { label: 'Dual Simplex', sub: 'Most-negative x_B leaving rule · Dual minimum ratio test', rule: 'Dual Max Ratio' },
+  sensitivity: { label: 'Sensitivity Analysis', sub: 'RHS, cost, matrix coefficient & variable post-optimality', rule: 'Post-Optimality' }
 };
 
 const state = {
@@ -87,11 +14,11 @@ const state = {
   sense: 'max',
   numVars: 2,
   numCons: 3,
-  obj: [40, 30],
+  obj: ['', ''],
   constraints: [
-    { coeffs: [1, 1], op: '<=', rhs: 12 },
-    { coeffs: [2, 1], op: '<=', rhs: 16 },
-    { coeffs: [0, 1], op: '<=', rhs: 8 }
+    { coeffs: ['', ''], op: '<=', rhs: '' },
+    { coeffs: ['', ''], op: '<=', rhs: '' },
+    { coeffs: ['', ''], op: '<=', rhs: '' }
   ],
   numFormat: 'frac',
   viewMode: 'step',
@@ -100,8 +27,8 @@ const state = {
   arkRow: 1,
   arkCol: 1,
   delVarIdx: 1,
-  addVarCoeffs: [2, 7, 3],
-  addVarCost: 5,
+  addVarCoeffs: [1, 1, 1],
+  addVarCost: 1,
   result: null
 };
 
@@ -116,14 +43,14 @@ function showToast(msg) {
 function syncDimensions(newVars, newCons) {
   state.numVars = newVars;
   state.numCons = newCons;
-  while (state.obj.length < newVars) state.obj.push(0);
+  while (state.obj.length < newVars) state.obj.push('');
   state.obj.length = newVars;
   while (state.constraints.length < newCons) {
-    state.constraints.push({ coeffs: new Array(newVars).fill(0), op: '<=', rhs: 0 });
+    state.constraints.push({ coeffs: new Array(newVars).fill(''), op: '<=', rhs: '' });
   }
   state.constraints.length = newCons;
   state.constraints.forEach(c => {
-    while (c.coeffs.length < newVars) c.coeffs.push(0);
+    while (c.coeffs.length < newVars) c.coeffs.push('');
     c.coeffs.length = newVars;
   });
   while (state.addVarCoeffs.length < newCons) state.addVarCoeffs.push(1);
@@ -160,10 +87,10 @@ function renderFormInputs() {
     const grp = document.createElement('div');
     grp.className = 'inline-flex items-center gap-1';
     const inp = document.createElement('input');
-    inp.type = 'number'; inp.step = 'any'; inp.value = state.obj[j];
+    inp.type = 'number'; inp.step = 'any'; inp.placeholder = '0'; inp.value = state.obj[j];
     inp.setAttribute('aria-label', `Objective coefficient for x${j + 1}`);
     inp.className = 'w-16 sm:w-20 px-2 py-1.5 rounded-xl border border-purple-200 bg-white text-sm font-mono-math text-center text-indigo-950 font-semibold focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
-    inp.addEventListener('input', e => { state.obj[j] = parseFloat(e.target.value) || 0; });
+    inp.addEventListener('input', e => { state.obj[j] = e.target.value; });
     const lbl = document.createElement('span');
     lbl.className = 'font-mono-math text-sm font-bold text-indigo-950';
     lbl.textContent = formatVarName('x', j + 1);
@@ -194,10 +121,10 @@ function renderFormInputs() {
         row.appendChild(plus);
       }
       const inp = document.createElement('input');
-      inp.type = 'number'; inp.step = 'any'; inp.value = con.coeffs[j];
+      inp.type = 'number'; inp.step = 'any'; inp.placeholder = '0'; inp.value = con.coeffs[j];
       inp.setAttribute('aria-label', `Constraint ${i + 1} coefficient for x${j + 1}`);
       inp.className = 'w-14 sm:w-16 px-1.5 py-1 rounded-xl border border-purple-200/90 bg-white text-sm font-mono-math text-center text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
-      inp.addEventListener('input', e => { state.constraints[i].coeffs[j] = parseFloat(e.target.value) || 0; });
+      inp.addEventListener('input', e => { state.constraints[i].coeffs[j] = e.target.value; });
       const lbl = document.createElement('span');
       lbl.className = 'font-mono-math text-xs font-semibold text-indigo-900/75';
       lbl.textContent = formatVarName('x', j + 1);
@@ -217,10 +144,10 @@ function renderFormInputs() {
     row.appendChild(sel);
 
     const rhsInp = document.createElement('input');
-    rhsInp.type = 'number'; rhsInp.step = 'any'; rhsInp.value = con.rhs;
+    rhsInp.type = 'number'; rhsInp.step = 'any'; rhsInp.placeholder = '0'; rhsInp.value = con.rhs;
     rhsInp.setAttribute('aria-label', `Constraint ${i + 1} right-hand side`);
     rhsInp.className = 'w-16 sm:w-20 px-2 py-1 rounded-xl border border-purple-200 bg-white text-sm font-mono-math text-center font-bold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
-    rhsInp.addEventListener('input', e => { state.constraints[i].rhs = parseFloat(e.target.value) || 0; });
+    rhsInp.addEventListener('input', e => { state.constraints[i].rhs = e.target.value; });
     row.appendChild(rhsInp);
 
     conWrap.appendChild(row);
@@ -236,7 +163,15 @@ function renderSolutionCard() {
   const gridEl = document.getElementById('var-readout-grid');
   const iterEl = document.getElementById('footer-iter-count');
 
-  if (!res) return;
+  if (!res) {
+    badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 text-purple-100 border border-white/25';
+    badge.textContent = 'Ready';
+    zEl.textContent = '—';
+    noteEl.textContent = 'Enter your objective and constraints below, then click Solve Model.';
+    gridEl.innerHTML = '';
+    iterEl.textContent = '0 tableaus';
+    return;
+  }
   iterEl.textContent = `${res.steps.length} tableau${res.steps.length === 1 ? '' : 's'}`;
 
   if (res.status === 'optimal') {
@@ -302,7 +237,7 @@ function renderSensitivitySection() {
   const mode = state.numFormat;
   if (!res || res.status !== 'optimal' || !res.sensData) {
     content.innerHTML = `<div class="rounded-2xl bg-amber-50/90 border border-amber-200 p-4 text-xs text-amber-900">
-      Load a feasible <strong>MAX</strong> problem with all <strong>&le;</strong> constraints (such as the <em>Sensitivity (Slides)</em> preset) to explore post-optimality ranges.
+      Solve a feasible <strong>MAX</strong> problem with all <strong>&le;</strong> constraints and RHS &ge; 0 to explore post-optimality ranges.
     </div>`;
     return;
   }
@@ -536,7 +471,9 @@ function renderTableaus() {
 
   if (!res || !res.steps.length) {
     notesEl.classList.add('hidden');
-    container.innerHTML = '<div class="text-xs text-indigo-900/60 py-6 text-center">No tableaus to display for the current configuration.</div>';
+    container.innerHTML = `<div class="text-xs text-indigo-900/60 py-6 text-center">${
+      res ? 'No tableaus to display for the current configuration.' : 'Enter your model above and click Solve Model to view step-by-step tableaus.'
+    }</div>`;
     stepControls.classList.add('hidden');
     return;
   }
@@ -567,9 +504,9 @@ function updateBugReportLink() {
   const link = document.getElementById('btn-report-bug');
   if (!link) return;
   const res = state.result;
-  const objStr = `${state.sense.toUpperCase()} Z = ${state.obj.map((c, j) => `${c} x${j + 1}`).join(' + ')}`;
+  const objStr = `${state.sense.toUpperCase()} Z = ${state.obj.map((c, j) => `${c === '' ? 0 : c} x${j + 1}`).join(' + ')}`;
   const consStr = state.constraints
-    .map((con, i) => `C${i + 1}: ${con.coeffs.map((c, j) => `${c} x${j + 1}`).join(' + ')} ${con.op} ${con.rhs}`)
+    .map((con, i) => `C${i + 1}: ${con.coeffs.map((c, j) => `${c === '' ? 0 : c} x${j + 1}`).join(' + ')} ${con.op} ${con.rhs === '' ? 0 : con.rhs}`)
     .join('\n');
   const statusStr = res
     ? `${res.status}${res.status === 'optimal' && res.optimalZ ? ` (Z* = ${res.optimalZ.toStr(state.numFormat)})` : ''}`
@@ -593,14 +530,20 @@ function updateBugReportLink() {
   link.href = `https://github.com/UtkarshPandey007/OptiAura/issues/new?${params.toString()}`;
 }
 
-function runAndRender() {
-  state.result = solveLP({
+function getNumericProblem() {
+  return {
     sense: state.sense,
     numVars: state.numVars,
-    objCoeffs: state.obj,
-    constraints: state.constraints
-  }, state.method);
-  state.currentStep = 0;
+    objCoeffs: state.obj.map(v => parseFloat(v) || 0),
+    constraints: state.constraints.map(c => ({
+      coeffs: c.coeffs.map(v => parseFloat(v) || 0),
+      op: c.op,
+      rhs: parseFloat(c.rhs) || 0
+    }))
+  };
+}
+
+function renderAllViews() {
   renderSolutionCard();
   renderHeroVisual();
   renderSensitivitySection();
@@ -608,18 +551,10 @@ function runAndRender() {
   updateBugReportLink();
 }
 
-function loadPreset(key) {
-  const p = PRESETS[key];
-  if (!p) return;
-  state.method = p.method;
-  state.sense = p.sense;
-  state.numVars = p.numVars;
-  state.numCons = p.numCons;
-  state.obj = p.obj.slice();
-  state.constraints = p.constraints.map(c => ({ coeffs: c.coeffs.slice(), op: c.op, rhs: c.rhs }));
-  renderMethodTabs();
-  renderFormInputs();
-  runAndRender();
+function runAndRender() {
+  state.result = solveLP(getNumericProblem(), state.method);
+  state.currentStep = 0;
+  renderAllViews();
 }
 
 function copySolutionSummary() {
@@ -652,12 +587,9 @@ document.querySelectorAll('.method-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     state.method = btn.dataset.method;
     renderMethodTabs();
-    runAndRender();
+    if (state.result) runAndRender();
+    else renderAllViews();
   });
-});
-
-document.querySelectorAll('.preset-btn').forEach(btn => {
-  btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
 });
 
 document.querySelectorAll('.stab-btn').forEach(btn => {
@@ -667,29 +599,29 @@ document.querySelectorAll('.stab-btn').forEach(btn => {
   });
 });
 
-document.getElementById('btn-quick-sens').addEventListener('click', () => {
-  state.method = 'sensitivity';
-  renderMethodTabs();
-  runAndRender();
-  document.getElementById('sensitivity-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
-
 document.getElementById('num-vars').addEventListener('change', e => {
   syncDimensions(parseInt(e.target.value, 10), state.numCons);
-  renderFormInputs(); runAndRender();
+  renderFormInputs();
+  if (state.result) runAndRender();
+  else renderAllViews();
 });
 
 document.getElementById('num-cons').addEventListener('change', e => {
   syncDimensions(state.numVars, parseInt(e.target.value, 10));
-  renderFormInputs(); runAndRender();
+  renderFormInputs();
+  if (state.result) runAndRender();
+  else renderAllViews();
 });
 
 document.getElementById('obj-sense').addEventListener('change', e => { state.sense = e.target.value; });
 document.getElementById('btn-solve').addEventListener('click', runAndRender);
 document.getElementById('btn-clear').addEventListener('click', () => {
-  state.obj = new Array(state.numVars).fill(0);
-  state.constraints = state.constraints.map(() => ({ coeffs: new Array(state.numVars).fill(0), op: '<=', rhs: 0 }));
-  renderFormInputs(); runAndRender();
+  state.obj = new Array(state.numVars).fill('');
+  state.constraints = state.constraints.map(() => ({ coeffs: new Array(state.numVars).fill(''), op: '<=', rhs: '' }));
+  state.result = null;
+  state.currentStep = 0;
+  renderFormInputs();
+  renderAllViews();
 });
 
 document.getElementById('fmt-frac').addEventListener('click', () => {
@@ -731,5 +663,7 @@ document.getElementById('btn-next').addEventListener('click', () => {
 document.getElementById('btn-copy-summary').addEventListener('click', copySolutionSummary);
 window.addEventListener('resize', renderHeroVisual);
 
-// Boot with default production mix
-loadPreset('production');
+// Boot with blank inputs ready for user model entry
+renderMethodTabs();
+renderFormInputs();
+renderAllViews();

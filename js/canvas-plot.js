@@ -65,12 +65,18 @@ function renderHeroVisual() {
   ctx.clearRect(0, 0, w, h);
 
   let maxCoord = 10;
-  const cons = state.constraints;
-  cons.forEach(con => {
-    const a = con.coeffs[0], b = con.coeffs[1], r = con.rhs;
-    if (Math.abs(a) > 1e-9 && r / a > 0 && r / a < 1e4) maxCoord = Math.max(maxCoord, r / a * 1.25);
-    if (Math.abs(b) > 1e-9 && r / b > 0 && r / b < 1e4) maxCoord = Math.max(maxCoord, r / b * 1.25);
-  });
+  const cons = state.constraints.map(con => ({
+    coeffs: con.coeffs.map(v => parseFloat(v) || 0),
+    op: con.op,
+    rhs: parseFloat(con.rhs) || 0
+  }));
+  if (state.result) {
+    cons.forEach(con => {
+      const a = con.coeffs[0], b = con.coeffs[1], r = con.rhs;
+      if (Math.abs(a) > 1e-9 && r / a > 0 && r / a < 1e4) maxCoord = Math.max(maxCoord, r / a * 1.25);
+      if (Math.abs(b) > 1e-9 && r / b > 0 && r / b < 1e4) maxCoord = Math.max(maxCoord, r / b * 1.25);
+    });
+  }
   if (state.result && state.result.path2D) {
     state.result.path2D.forEach(p => { maxCoord = Math.max(maxCoord, p.x * 1.25, p.y * 1.25); });
   }
@@ -93,6 +99,19 @@ function renderHeroVisual() {
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
     ctx.textAlign = 'center'; ctx.fillText(Number(val.toFixed(1)).toString(), x, padT + plotH + 14);
     ctx.textAlign = 'right'; ctx.fillText(Number(val.toFixed(1)).toString(), padL - 6, y + 3);
+  }
+
+  if (!state.result) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = '600 12px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Enter constraints below and click Solve Model', padL + plotW / 2, padT + plotH / 2);
+    return;
   }
 
   let poly = [
