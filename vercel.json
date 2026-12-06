@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/simplex", "destination": "/solver.html" },
+    { "source": "/twophase", "destination": "/solver.html" },
+    { "source": "/bigm", "destination": "/solver.html" },
+    { "source": "/dual", "destination": "/solver.html" },
+    { "source": "/sensitivity", "destination": "/solver.html" }
+  ]
 }

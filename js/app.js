@@ -9,17 +9,76 @@ const METHOD_META = {
   sensitivity: { label: 'Sensitivity Analysis', sub: 'RHS, cost, matrix coefficient & variable post-optimality', rule: 'Post-Optimality' }
 };
 
+const METHOD_DEFAULTS = {
+  simplex: {
+    sense: 'max',
+    numVars: 2,
+    numCons: 3,
+    obj: [40, 30],
+    constraints: [
+      { coeffs: [1, 1], op: '<=', rhs: 12 },
+      { coeffs: [2, 1], op: '<=', rhs: 16 },
+      { coeffs: [0, 1], op: '<=', rhs: 8 }
+    ]
+  },
+  twophase: {
+    sense: 'max',
+    numVars: 2,
+    numCons: 3,
+    obj: [3, 5],
+    constraints: [
+      { coeffs: [1, 1], op: '>=', rhs: 4 },
+      { coeffs: [2, 1], op: '=', rhs: 10 },
+      { coeffs: [0, 1], op: '<=', rhs: 6 }
+    ]
+  },
+  bigm: {
+    sense: 'max',
+    numVars: 2,
+    numCons: 3,
+    obj: [3, 5],
+    constraints: [
+      { coeffs: [1, 1], op: '>=', rhs: 4 },
+      { coeffs: [2, 1], op: '=', rhs: 10 },
+      { coeffs: [0, 1], op: '<=', rhs: 6 }
+    ]
+  },
+  dual: {
+    sense: 'min',
+    numVars: 4,
+    numCons: 3,
+    obj: [6, 7, 3, 5],
+    constraints: [
+      { coeffs: [5, 6, -3, 4], op: '>=', rhs: 12 },
+      { coeffs: [0, 1, 5, -6], op: '>=', rhs: 10 },
+      { coeffs: [2, 5, 1, 1], op: '>=', rhs: 8 }
+    ]
+  },
+  sensitivity: {
+    sense: 'max',
+    numVars: 4,
+    numCons: 3,
+    obj: [3, 4, 1, 7],
+    constraints: [
+      { coeffs: [8, 3, 4, 1], op: '<=', rhs: 7 },
+      { coeffs: [2, 6, 1, 5], op: '<=', rhs: 3 },
+      { coeffs: [1, 4, 5, 2], op: '<=', rhs: 8 }
+    ]
+  }
+};
+
 const state = {
   method: 'simplex',
   sense: 'max',
   numVars: 2,
   numCons: 3,
-  obj: ['', ''],
+  obj: [40, 30],
   constraints: [
-    { coeffs: ['', ''], op: '<=', rhs: '' },
-    { coeffs: ['', ''], op: '<=', rhs: '' },
-    { coeffs: ['', ''], op: '<=', rhs: '' }
+    { coeffs: [1, 1], op: '<=', rhs: 12 },
+    { coeffs: [2, 1], op: '<=', rhs: 16 },
+    { coeffs: [0, 1], op: '<=', rhs: 8 }
   ],
+  hasUserEdited: false,
   numFormat: 'frac',
   viewMode: 'step',
   currentStep: 0,
@@ -27,10 +86,30 @@ const state = {
   arkRow: 1,
   arkCol: 1,
   delVarIdx: 1,
-  addVarCoeffs: [1, 1, 1],
-  addVarCost: 1,
+  addVarCoeffs: [2, 7, 3],
+  addVarCost: 5,
   result: null
 };
+
+function detectMethodFromLocation() {
+  const valid = Object.keys(METHOD_META);
+  const pathSeg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (valid.includes(pathSeg)) return pathSeg;
+  const qMethod = new URLSearchParams(window.location.search).get('method');
+  if (qMethod && valid.includes(qMethod.toLowerCase())) return qMethod.toLowerCase();
+  return 'simplex';
+}
+
+function applyMethodDefault(method) {
+  const def = METHOD_DEFAULTS[method] || METHOD_DEFAULTS.simplex;
+  state.sense = def.sense;
+  state.numVars = def.numVars;
+  state.numCons = def.numCons;
+  state.obj = def.obj.slice();
+  state.constraints = def.constraints.map(c => ({ coeffs: c.coeffs.slice(), op: c.op, rhs: c.rhs }));
+  state.addVarCoeffs = new Array(def.numCons).fill(1);
+  state.hasUserEdited = false;
+}
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -68,6 +147,7 @@ function renderMethodTabs() {
   document.getElementById('hero-method-pill').textContent = meta.label;
   document.getElementById('hero-subtitle').textContent = meta.sub;
   document.getElementById('footer-pivot-rule').textContent = meta.rule;
+  document.title = `${meta.label} — OptiAura`;
 }
 
 function renderFormInputs() {
@@ -90,7 +170,7 @@ function renderFormInputs() {
     inp.type = 'number'; inp.step = 'any'; inp.placeholder = '0'; inp.value = state.obj[j];
     inp.setAttribute('aria-label', `Objective coefficient for x${j + 1}`);
     inp.className = 'w-16 sm:w-20 px-2 py-1.5 rounded-xl border border-purple-200 bg-white text-sm font-mono-math text-center text-indigo-950 font-semibold focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
-    inp.addEventListener('input', e => { state.obj[j] = e.target.value; });
+    inp.addEventListener('input', e => { state.obj[j] = e.target.value; state.hasUserEdited = true; });
     const lbl = document.createElement('span');
     lbl.className = 'font-mono-math text-sm font-bold text-indigo-950';
     lbl.textContent = formatVarName('x', j + 1);
@@ -124,7 +204,7 @@ function renderFormInputs() {
       inp.type = 'number'; inp.step = 'any'; inp.placeholder = '0'; inp.value = con.coeffs[j];
       inp.setAttribute('aria-label', `Constraint ${i + 1} coefficient for x${j + 1}`);
       inp.className = 'w-14 sm:w-16 px-1.5 py-1 rounded-xl border border-purple-200/90 bg-white text-sm font-mono-math text-center text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
-      inp.addEventListener('input', e => { state.constraints[i].coeffs[j] = e.target.value; });
+      inp.addEventListener('input', e => { state.constraints[i].coeffs[j] = e.target.value; state.hasUserEdited = true; });
       const lbl = document.createElement('span');
       lbl.className = 'font-mono-math text-xs font-semibold text-indigo-900/75';
       lbl.textContent = formatVarName('x', j + 1);
@@ -140,14 +220,14 @@ function renderFormInputs() {
       if (con.op === val) opt.selected = true;
       sel.appendChild(opt);
     });
-    sel.addEventListener('change', e => { state.constraints[i].op = e.target.value; });
+    sel.addEventListener('change', e => { state.constraints[i].op = e.target.value; state.hasUserEdited = true; });
     row.appendChild(sel);
 
     const rhsInp = document.createElement('input');
     rhsInp.type = 'number'; rhsInp.step = 'any'; rhsInp.placeholder = '0'; rhsInp.value = con.rhs;
     rhsInp.setAttribute('aria-label', `Constraint ${i + 1} right-hand side`);
     rhsInp.className = 'w-16 sm:w-20 px-2 py-1 rounded-xl border border-purple-200 bg-white text-sm font-mono-math text-center font-bold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
-    rhsInp.addEventListener('input', e => { state.constraints[i].rhs = e.target.value; });
+    rhsInp.addEventListener('input', e => { state.constraints[i].rhs = e.target.value; state.hasUserEdited = true; });
     row.appendChild(rhsInp);
 
     conWrap.appendChild(row);
@@ -197,8 +277,8 @@ function renderSolutionCard() {
         <button type="button" id="sw-bigm" class="px-3 py-1.5 rounded-xl pill-glass text-white text-[11px] font-bold">Big-M</button>
       </div>`;
     gridEl.innerHTML = '';
-    document.getElementById('sw-twophase').addEventListener('click', () => { state.method = 'twophase'; renderMethodTabs(); runAndRender(); });
-    document.getElementById('sw-bigm').addEventListener('click', () => { state.method = 'bigm'; renderMethodTabs(); runAndRender(); });
+    document.getElementById('sw-twophase').addEventListener('click', () => { state.hasUserEdited = true; switchMethod('twophase'); });
+    document.getElementById('sw-bigm').addEventListener('click', () => { state.hasUserEdited = true; switchMethod('bigm'); });
   } else if (res.status === 'unbounded') {
     badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-amber-300/20 text-amber-200 border border-amber-300/30';
     badge.textContent = 'Unbounded';
@@ -543,12 +623,88 @@ function getNumericProblem() {
   };
 }
 
+function renderConclusion() {
+  const box = document.getElementById('tableau-conclusion');
+  if (!box) return;
+  const res = state.result;
+  const mode = state.numFormat;
+
+  if (!res) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+
+  box.classList.remove('hidden');
+  let badgeCls = 'bg-emerald-400/20 text-emerald-200 border-emerald-300/30';
+  let badgeText = 'Optimal Solution';
+  let summaryText = '';
+  let varsHtml = '';
+
+  if (res.status === 'optimal') {
+    badgeText = res.altOptima ? 'Optimal · Alternate Optima' : 'Optimal Solution';
+    const optLabel = state.sense === 'max' ? 'Maximum' : 'Minimum';
+    summaryText = res.altOptima
+      ? `${optLabel} value Z* = ${res.optimalZ.toStr(mode)} reached in ${res.steps.length} tableau${res.steps.length === 1 ? '' : 's'} (alternate optimal solutions exist).`
+      : `${optLabel} value Z* = ${res.optimalZ.toStr(mode)} reached in ${res.steps.length} tableau${res.steps.length === 1 ? '' : 's'}.`;
+    varsHtml = `
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 font-mono-math text-xs font-extrabold text-amber-200">
+          Z* = ${res.optimalZ.toStr(mode)}
+        </span>
+        ${res.values.map((v, i) => `
+          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-mono-math text-xs font-bold text-white">
+            ${formatVarName('x', i + 1)} = ${v.toStr(mode)}
+          </span>
+        `).join('')}
+      </div>`;
+  } else if (res.status === 'unbounded') {
+    badgeCls = 'bg-amber-300/20 text-amber-200 border-amber-300/30';
+    badgeText = 'Unbounded';
+    summaryText = `The objective improves indefinitely (${state.sense === 'max' ? '+∞' : '-∞'}) along an unbounded ray.`;
+  } else if (res.status === 'infeasible') {
+    badgeCls = 'bg-rose-400/25 text-rose-200 border-rose-300/35';
+    badgeText = 'Infeasible';
+    summaryText = 'No feasible solution satisfies all constraints simultaneously.';
+  } else {
+    badgeCls = 'bg-amber-300/20 text-amber-200 border-amber-300/30';
+    badgeText = 'Action Needed';
+    summaryText = res.message || 'Switch solver method to continue.';
+  }
+
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs font-bold uppercase tracking-wider text-purple-200/80">Conclusion</div>
+      <span class="px-3 py-1 rounded-full text-[11px] font-bold border ${badgeCls}">${badgeText}</span>
+    </div>
+    <p class="text-sm font-medium text-white/95 leading-relaxed">${summaryText}</p>
+    ${varsHtml}
+  `;
+}
+
 function renderAllViews() {
   renderSolutionCard();
   renderHeroVisual();
   renderSensitivitySection();
   renderTableaus();
+  renderConclusion();
   updateBugReportLink();
+}
+
+function switchMethod(method, pushHistory = true) {
+  state.method = method;
+  if (pushHistory && window.location.protocol !== 'file:') {
+    const targetPath = `/${method}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ method }, '', targetPath);
+    }
+  }
+  if (!state.hasUserEdited) {
+    applyMethodDefault(method);
+    renderFormInputs();
+  }
+  renderMethodTabs();
+  runAndRender();
 }
 
 function runAndRender() {
@@ -585,10 +741,7 @@ function fallbackCopy(text) {
    ========================================================================= */
 document.querySelectorAll('.method-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    state.method = btn.dataset.method;
-    renderMethodTabs();
-    if (state.result) runAndRender();
-    else renderAllViews();
+    switchMethod(btn.dataset.method, true);
   });
 });
 
@@ -600,6 +753,7 @@ document.querySelectorAll('.stab-btn').forEach(btn => {
 });
 
 document.getElementById('num-vars').addEventListener('change', e => {
+  state.hasUserEdited = true;
   syncDimensions(parseInt(e.target.value, 10), state.numCons);
   renderFormInputs();
   if (state.result) runAndRender();
@@ -607,15 +761,22 @@ document.getElementById('num-vars').addEventListener('change', e => {
 });
 
 document.getElementById('num-cons').addEventListener('change', e => {
+  state.hasUserEdited = true;
   syncDimensions(state.numVars, parseInt(e.target.value, 10));
   renderFormInputs();
   if (state.result) runAndRender();
   else renderAllViews();
 });
 
-document.getElementById('obj-sense').addEventListener('change', e => { state.sense = e.target.value; });
+document.getElementById('obj-sense').addEventListener('change', e => { state.sense = e.target.value; state.hasUserEdited = true; });
 document.getElementById('btn-solve').addEventListener('click', runAndRender);
+document.getElementById('btn-reset-default').addEventListener('click', () => {
+  applyMethodDefault(state.method);
+  renderFormInputs();
+  runAndRender();
+});
 document.getElementById('btn-clear').addEventListener('click', () => {
+  state.hasUserEdited = true;
   state.obj = new Array(state.numVars).fill('');
   state.constraints = state.constraints.map(() => ({ coeffs: new Array(state.numVars).fill(''), op: '<=', rhs: '' }));
   state.result = null;
@@ -628,14 +789,14 @@ document.getElementById('fmt-frac').addEventListener('click', () => {
   state.numFormat = 'frac';
   document.getElementById('fmt-frac').className = 'px-2.5 py-1 rounded-lg bg-white text-indigo-950 shadow-sm transition';
   document.getElementById('fmt-dec').className = 'px-2.5 py-1 rounded-lg text-white/80 hover:text-white transition';
-  renderSolutionCard(); renderHeroVisual(); renderSensitivitySection(); renderTableaus();
+  renderAllViews();
 });
 
 document.getElementById('fmt-dec').addEventListener('click', () => {
   state.numFormat = 'dec';
   document.getElementById('fmt-dec').className = 'px-2.5 py-1 rounded-lg bg-white text-indigo-950 shadow-sm transition';
   document.getElementById('fmt-frac').className = 'px-2.5 py-1 rounded-lg text-white/80 hover:text-white transition';
-  renderSolutionCard(); renderHeroVisual(); renderSensitivitySection(); renderTableaus();
+  renderAllViews();
 });
 
 document.getElementById('view-step').addEventListener('click', () => {
@@ -663,7 +824,15 @@ document.getElementById('btn-next').addEventListener('click', () => {
 document.getElementById('btn-copy-summary').addEventListener('click', copySolutionSummary);
 window.addEventListener('resize', renderHeroVisual);
 
-// Boot with blank inputs ready for user model entry
-renderMethodTabs();
-renderFormInputs();
-renderAllViews();
+window.addEventListener('popstate', () => {
+  switchMethod(detectMethodFromLocation(), false);
+});
+
+if (window.location.protocol === 'file:') {
+  const brand = document.getElementById('nav-home-brand');
+  if (brand) brand.href = './index.html';
+  document.querySelectorAll('[data-home-link="true"]').forEach(a => { a.href = './index.html'; });
+}
+
+// Boot on the subpage's method with prefilled default example
+switchMethod(detectMethodFromLocation(), false);
