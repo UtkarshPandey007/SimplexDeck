@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="optiauraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="simplexdeckGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#b680f5" />
       <stop offset="52%" stop-color="#f18fb5" />
       <stop offset="100%" stop-color="#ffbe94" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="18" fill="url(#optiauraGrad)" />
+  <rect width="64" height="64" rx="18" fill="url(#simplexdeckGrad)" />
   <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="28">Z*</text>
 </svg>

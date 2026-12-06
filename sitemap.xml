@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://optiaura.vercel.app/</loc>
+    <loc>https://simplexdeck.vercel.app/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://optiaura.vercel.app/simplex</loc>
+    <loc>https://simplexdeck.vercel.app/simplex</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://optiaura.vercel.app/twophase</loc>
+    <loc>https://simplexdeck.vercel.app/twophase</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://optiaura.vercel.app/bigm</loc>
+    <loc>https://simplexdeck.vercel.app/bigm</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://optiaura.vercel.app/dual</loc>
+    <loc>https://simplexdeck.vercel.app/dual</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://optiaura.vercel.app/sensitivity</loc>
+    <loc>https://simplexdeck.vercel.app/sensitivity</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a solver, UI, or sensitivity analysis issue in OptiAura
+about: Report a solver, UI, or sensitivity analysis issue in SimplexDeck
 title: "[Bug]: "
 labels: bug
 ---
@@ -15,10 +15,10 @@ A clear description of what went wrong.
   - (e.g., x1 + x2 <= 12)
 
 ### Expected behavior
-What you expected OptiAura to display or compute.
+What you expected SimplexDeck to display or compute.
 
 ### Actual behavior
-What OptiAura actually displayed or computed.
+What SimplexDeck actually displayed or computed.
 
 ### Environment
 - Browser & OS: (e.g., Chrome on Windows)

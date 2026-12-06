@@ -1,4 +1,4 @@
-# OptiAura — Linear Programming & Sensitivity Suite
+# SimplexDeck — Linear Programming & Sensitivity Suite
 
 An interactive web suite for solving Linear Programming (LP) problems with exact `BigInt` rational arithmetic and symbolic Big-M penalties.
 

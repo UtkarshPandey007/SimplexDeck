@@ -147,7 +147,7 @@ function renderMethodTabs() {
   document.getElementById('hero-method-pill').textContent = meta.label;
   document.getElementById('hero-subtitle').textContent = meta.sub;
   document.getElementById('footer-pivot-rule').textContent = meta.rule;
-  document.title = `${meta.label} — OptiAura`;
+  document.title = `${meta.label} — SimplexDeck`;
 }
 
 function renderFormInputs() {
@@ -717,7 +717,7 @@ function copySolutionSummary() {
   const res = state.result;
   if (!res) return;
   const mode = state.numFormat;
-  let text = `OptiAura Solution (${METHOD_META[state.method].label}, ${state.sense.toUpperCase()})\nStatus: ${res.status}\n`;
+  let text = `SimplexDeck Solution (${METHOD_META[state.method].label}, ${state.sense.toUpperCase()})\nStatus: ${res.status}\n`;
   if (res.status === 'optimal') {
     text += `Optimal Z* = ${res.optimalZ.toStr(mode)}\n`;
     res.values.forEach((v, i) => { text += `x${i + 1} = ${v.toStr(mode)}\n`; });
