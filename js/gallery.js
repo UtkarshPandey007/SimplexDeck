@@ -1,54 +1,176 @@
 import * as THREE from 'three';
 
 /* =========================================================================
-   1. EXHIBIT DEFINITIONS & PRESETS
+   1. 15 CURATED EXHIBITS (3 TIERS: SOLVER / PRESET / QUOTE) & DRAWER PRESETS
    ========================================================================= */
 const EXHIBITS = [
   {
     id: 'simplex',
+    kind: 'solver',
     route: '/simplex',
     tag: '01 · /SIMPLEX',
+    pill: 'OPEN SOLVER',
     title: 'Standard Simplex',
     subtitle: "Primal Polytope · Bland's Rule",
     description: 'Solves maximization and minimization models with ≤ constraints using Bland\'s anti-cycling rule and exact rational ratios.'
   },
   {
+    id: 'quote-euler',
+    kind: 'quote',
+    tag: '02 · PIONEER · 1744',
+    pill: 'READ STORY',
+    title: 'Leonhard Euler',
+    subtitle: '1744 · Principle of Extremum',
+    description: 'Philosophical foundation of optimization: every physical system evolves along a maximum or minimum extremum.',
+    quote: '“Nothing takes place in the world whose meaning is not that of some maximum or minimum.”',
+    note: 'Euler’s calculus of variations established the mathematical language of constrained optimization centuries before linear programming.',
+    ctaLabel: 'Explore Standard Simplex →',
+    ctaRoute: '/simplex'
+  },
+  {
+    id: 'preset-production',
+    kind: 'preset',
+    route: '/simplex?preset=production',
+    tag: '03 · CASE STUDY',
+    pill: 'LOAD IN SOLVER',
+    title: 'Factory Production Mix',
+    subtitle: 'Classic Resource Allocation',
+    description: 'Maximize Z = 40x₁ + 30x₂ under labor, machine, and demand capacity bounds to locate the exact profit-maximizing vertex.'
+  },
+  {
     id: 'twophase',
+    kind: 'solver',
     route: '/twophase',
-    tag: '02 · /TWOPHASE',
+    tag: '04 · /TWOPHASE',
+    pill: 'OPEN SOLVER',
     title: 'Two-Phase Method',
     subtitle: 'Artificial Elimination · Phase I → II',
     description: 'Eliminates artificial variables in Phase I (driving W → 0), cleans degenerate rows, and optimizes Z in Phase II.'
   },
   {
+    id: 'preset-diet',
+    kind: 'preset',
+    route: '/dual?preset=diet',
+    tag: '05 · CASE STUDY',
+    pill: 'LOAD IN SOLVER',
+    title: 'The Diet Problem',
+    subtitle: 'Stigler, 1945 · Min-Cost Nutrition',
+    description: 'Minimize Z = 4x₁ + 3x₂ subject to ≥ nutritional thresholds using Dual Simplex pivots from negative slack.'
+  },
+  {
+    id: 'quote-dantzig',
+    kind: 'quote',
+    tag: '06 · PIONEER · 1947',
+    pill: 'READ STORY',
+    title: 'George Dantzig',
+    subtitle: '1947 · Father of Linear Programming',
+    description: 'Invented the Simplex algorithm in 1947, transforming large-scale planning across industry, logistics, and economics.',
+    quote: 'Formulated the Simplex algorithm in 1947 for U.S. Air Force planning—years after famously mistaking two unsolved statistics problems on a Berkeley blackboard for homework.',
+    note: 'Dantzig proved that moving along polytope edges from vertex to vertex reaches the global optimum without enumerating every corner.',
+    ctaLabel: 'Try Standard Simplex →',
+    ctaRoute: '/simplex'
+  },
+  {
     id: 'bigm',
+    kind: 'solver',
     route: '/bigm',
-    tag: '03 · /BIGM',
+    tag: '07 · /BIGM',
+    pill: 'OPEN SOLVER',
     title: 'Big-M Method',
     subtitle: 'Exact Symbolic M Arithmetic',
     description: 'Solves mixed-constraint LPs in a single tableau sequence using exact symbolic M penalties with zero rounding drift.'
   },
   {
+    id: 'preset-infeasible',
+    kind: 'preset',
+    route: '/bigm?preset=infeasible',
+    tag: '08 · EDGE CASE',
+    pill: 'LOAD IN SOLVER',
+    title: 'Infeasible Half-Spaces',
+    subtitle: 'Empty Feasible Region',
+    description: 'Watch Big-M prove infeasibility (∅) when conflicting x₁ + x₂ ≤ 2 and x₁ + x₂ ≥ 5 bounds trap an artificial variable.'
+  },
+  {
+    id: 'preset-unbounded',
+    kind: 'preset',
+    route: '/simplex?preset=unbounded',
+    tag: '09 · EDGE CASE',
+    pill: 'LOAD IN SOLVER',
+    title: 'Unbounded Polytope',
+    subtitle: 'Objective → +∞',
+    description: 'Inspect how the minimum ratio test catches an unbounded cone when an entering column has zero positive entries.'
+  },
+  {
     id: 'dual',
+    kind: 'solver',
     route: '/dual',
-    tag: '04 · /DUAL',
+    tag: '10 · /DUAL',
+    pill: 'OPEN SOLVER',
     title: 'Dual Simplex',
     subtitle: 'Dual-Feasible Pivots · Most-Negative x_B',
     description: 'Starts from a dual-feasible tableau and restores primal feasibility via the dual minimum ratio test.'
   },
   {
+    id: 'quote-neumann',
+    kind: 'quote',
+    tag: '11 · PIONEER · 1947',
+    pill: 'READ STORY',
+    title: 'John von Neumann',
+    subtitle: '1947 · LP Duality Theory',
+    description: 'Co-established the Strong Duality Theorem connecting primal optimization with dual shadow prices.',
+    quote: '“If people do not believe that mathematics is simple, it is only because they do not realize how complicated life is.”',
+    note: 'Formalized linear programming duality alongside George Dantzig in 1947, proving every primal maximization pairs with a symmetric dual minimization.',
+    ctaLabel: 'Try Dual Simplex →',
+    ctaRoute: '/dual'
+  },
+  {
+    id: 'preset-alternate',
+    kind: 'preset',
+    route: '/simplex?preset=alternate',
+    tag: '12 · EDGE CASE',
+    pill: 'LOAD IN SOLVER',
+    title: 'Alternate Optima Edge',
+    subtitle: 'Infinitely Many Optimal Solutions',
+    description: 'See an objective line lie flush along a constraint edge where a non-basic variable hits zⱼ - cⱼ = 0 at optimality.'
+  },
+  {
     id: 'sensitivity',
+    kind: 'solver',
     route: '/sensitivity',
-    tag: '05 · /SENSITIVITY',
+    tag: '13 · /SENSITIVITY',
+    pill: 'OPEN SOLVER',
     title: 'Sensitivity Analysis',
     subtitle: 'Post-Optimality · Δb, Δc, Δa & B⁻¹',
     description: 'Computes RHS bounds & shadow prices, objective cost ranges, Δa_rk bounds, and variable addition/deletion.'
+  },
+  {
+    id: 'preset-shadow',
+    kind: 'preset',
+    route: '/sensitivity?preset=shadow',
+    tag: '14 · CASE STUDY',
+    pill: 'LOAD IN SOLVER',
+    title: 'Shadow Prices & Bottlenecks',
+    subtitle: 'Marginal Value ∂Z*/∂b_k',
+    description: 'Analyze a 4-variable, 3-constraint model with B⁻¹ to compute exact shadow prices and allowable RHS ranges.'
+  },
+  {
+    id: 'quote-kantorovich',
+    kind: 'quote',
+    tag: '15 · PIONEER · 1939',
+    pill: 'READ STORY',
+    title: 'Leonid Kantorovich',
+    subtitle: '1939 · 1975 Nobel Laureate',
+    description: 'Pioneered linear programming in 1939 through industrial resource allocation and resolving multipliers.',
+    quote: 'Independently formulated linear programming in 1939 to optimize Soviet plywood production, earning the 1975 Nobel Prize in Economics for optimal resource allocation.',
+    note: 'Kantorovich’s “resolving multipliers” were the earliest formulation of modern shadow prices in sensitivity analysis.',
+    ctaLabel: 'Open Sensitivity Lab →',
+    ctaRoute: '/sensitivity'
   }
 ];
 
 const QUICK_PRESETS = [
   {
-    name: 'Production Mix',
+    name: 'Factory Production Mix',
     meta: 'Standard Simplex · MAX Z = 40x₁ + 30x₂',
     method: 'simplex',
     sense: 'max',
@@ -59,6 +181,19 @@ const QUICK_PRESETS = [
       { coeffs: [1, 1], op: '<=', rhs: 12 },
       { coeffs: [2, 1], op: '<=', rhs: 16 },
       { coeffs: [0, 1], op: '<=', rhs: 8 }
+    ]
+  },
+  {
+    name: 'The Diet Problem',
+    meta: 'Dual Simplex · MIN Z = 4x₁ + 3x₂',
+    method: 'dual',
+    sense: 'min',
+    numVars: 2,
+    numCons: 2,
+    obj: [4, 3],
+    constraints: [
+      { coeffs: [2, 1], op: '>=', rhs: 10 },
+      { coeffs: [1, 3], op: '>=', rhs: 12 }
     ]
   },
   {
@@ -76,21 +211,7 @@ const QUICK_PRESETS = [
     ]
   },
   {
-    name: 'Dual Minimization',
-    meta: 'Dual Simplex · 4 Variables, 3 ≥ Constraints',
-    method: 'dual',
-    sense: 'min',
-    numVars: 4,
-    numCons: 3,
-    obj: [6, 7, 3, 5],
-    constraints: [
-      { coeffs: [5, 6, -3, 4], op: '>=', rhs: 12 },
-      { coeffs: [0, 1, 5, -6], op: '>=', rhs: 10 },
-      { coeffs: [2, 5, 1, 1], op: '>=', rhs: 8 }
-    ]
-  },
-  {
-    name: 'Post-Optimality Lab',
+    name: 'Shadow Prices & Bottlenecks',
     meta: 'Sensitivity · 4 Variables, RHS & Cost Ranges',
     method: 'sensitivity',
     sense: 'max',
@@ -106,14 +227,17 @@ const QUICK_PRESETS = [
 ];
 
 function resolveRoute(routeOrMethod) {
-  const id = routeOrMethod.replace(/^\//, '');
+  const raw = String(routeOrMethod || '');
+  const [pathPart, queryPart] = raw.split('?');
+  const id = pathPart.replace(/^\//, '');
   if (window.location.protocol === 'file:') {
-    return id ? `./solver.html?method=${id}` : './index.html';
+    if (!id) return './index.html';
+    return queryPart ? `./solver.html?method=${id}&${queryPart}` : `./solver.html?method=${id}`;
   }
-  return id ? `/${id}` : '/';
+  if (!id) return '/';
+  return queryPart ? `/${id}?${queryPart}` : `/${id}`;
 }
 
-// Fix file:// links in DOM
 if (window.location.protocol === 'file:') {
   document.querySelectorAll('.subpage-link').forEach(a => {
     const m = a.dataset.subpage;
@@ -125,9 +249,28 @@ if (window.location.protocol === 'file:') {
 }
 
 /* =========================================================================
-   2. PROCEDURAL CANVAS2D MATH ART (567 x 763)
+   2. PROCEDURAL CANVAS2D MATH ART (567 x 763) FOR ALL 15 EXHIBITS
    ========================================================================= */
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  let curY = y;
+  for (let n = 0; n < words.length; n++) {
+    const test = line ? `${line} ${words[n]}` : words[n];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, curY);
+      line = words[n];
+      curY += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, x, curY);
+  return curY;
+}
+
 function drawExhibitArtwork(canvas, exhibitIndex) {
+  const ex = EXHIBITS[exhibitIndex];
   const W = 567;
   const H = 763;
   canvas.width = W;
@@ -142,199 +285,468 @@ function drawExhibitArtwork(canvas, exhibitIndex) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Inner parchment hairline border
+  // Tier accent border
+  const tierAccent = ex.kind === 'solver' ? '#F3B562' : (ex.kind === 'preset' ? '#B9BAC6' : '#C99B72');
   ctx.strokeStyle = 'rgba(242, 236, 226, 0.16)';
   ctx.lineWidth = 2;
   ctx.strokeRect(24, 24, W - 48, H - 48);
 
-  // Subtle architectural grid inside plot frame
-  const px = 64, py = 120, pw = W - 128, ph = 420;
-  ctx.strokeStyle = 'rgba(242, 236, 226, 0.07)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 8; i++) {
-    const gx = px + (pw / 8) * i;
-    const gy = py + (ph / 8) * i;
-    ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx, py + ph); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke();
-  }
-
-  // Coordinate axes
+  const px = 64, py = 104, pw = W - 128, ph = 432;
   const ox = px + 36, oy = py + ph - 36;
-  ctx.strokeStyle = 'rgba(242, 236, 226, 0.45)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(ox, py + 24);
-  ctx.lineTo(ox, oy);
-  ctx.lineTo(px + pw - 16, oy);
-  ctx.stroke();
-
   const toX = t => ox + t * (pw - 76);
   const toY = t => oy - t * (ph - 76);
 
-  if (exhibitIndex === 0) {
-    // 01: Standard Simplex — Feasible polytope & gold pivot path
-    const poly = [[0, 0], [0.68, 0], [0.56, 0.34], [0.28, 0.64], [0, 0.64]];
-    ctx.beginPath();
-    poly.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(243, 181, 98, 0.16)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(242, 236, 226, 0.65)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Constraint extensions (dashed)
-    ctx.setLineDash([7, 6]);
-    ctx.strokeStyle = 'rgba(184, 137, 62, 0.55)';
-    ctx.beginPath(); ctx.moveTo(toX(0), toY(0.92)); ctx.lineTo(toX(0.92), toY(0)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(toX(0.24), toY(0.98)); ctx.lineTo(toX(0.74), toY(0)); ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Pivot trajectory
-    const path = [[0, 0], [0, 0.64], [0.28, 0.64]];
-    ctx.strokeStyle = '#F3B562';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    path.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
-    ctx.stroke();
-
-    path.forEach(([x, y], idx) => {
+  function drawGridAndAxes(showAxes = true) {
+    ctx.strokeStyle = 'rgba(242, 236, 226, 0.07)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 8; i++) {
+      const gx = px + (pw / 8) * i;
+      const gy = py + (ph / 8) * i;
+      ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx, py + ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke();
+    }
+    if (showAxes) {
+      ctx.strokeStyle = 'rgba(242, 236, 226, 0.45)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(toX(x), toY(y), idx === 2 ? 10 : 6, 0, Math.PI * 2);
-      ctx.fillStyle = idx === 2 ? '#F3B562' : '#F2ECE2';
-      ctx.fill();
-    });
-  } else if (exhibitIndex === 1) {
-    // 02: Two-Phase — Split frame: Phase I W->0 convergence into Phase II
-    const midY = py + ph * 0.48;
-    ctx.strokeStyle = 'rgba(242, 236, 226, 0.25)';
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(px + 12, midY); ctx.lineTo(px + pw - 12, midY); ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Upper: Phase I artificial descent curve
-    ctx.strokeStyle = '#B8893E';
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(px + 56, py + 62);
-    ctx.lineTo(px + 170, py + 110);
-    ctx.lineTo(px + 290, midY - 22);
-    ctx.lineTo(px + 370, midY - 22);
-    ctx.stroke();
-    ctx.fillStyle = '#F3B562';
-    ctx.beginPath(); ctx.arc(px + 370, midY - 22, 8, 0, Math.PI * 2); ctx.fill();
-
-    // Lower: Phase II feasible polygon
-    const poly = [[0.25, 0.15], [0.76, 0.15], [0.58, 0.44], [0.35, 0.44]];
-    ctx.beginPath();
-    poly.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(243, 181, 98, 0.16)';
-    ctx.fill();
-    ctx.strokeStyle = '#F3B562';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  } else if (exhibitIndex === 2) {
-    // 03: Big-M — Steep penalty hyperplanes + symbolic M crest
-    for (let k = 0; k < 5; k++) {
-      ctx.strokeStyle = k === 2 ? '#F3B562' : 'rgba(184, 137, 62, 0.35)';
-      ctx.lineWidth = k === 2 ? 3.5 : 1.5;
-      ctx.beginPath();
-      ctx.moveTo(toX(0.12 + k * 0.12), toY(0.95));
-      ctx.lineTo(toX(0.32 + k * 0.12), toY(0.05));
+      ctx.moveTo(ox, py + 24);
+      ctx.lineTo(ox, oy);
+      ctx.lineTo(px + pw - 16, oy);
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(242, 236, 226, 0.10)';
-    ctx.beginPath();
-    ctx.arc(toX(0.5), toY(0.5), 110, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#F3B562';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+  }
 
-    ctx.fillStyle = '#F2ECE2';
-    ctx.font = '600 84px "Oswald", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('−M', toX(0.5), toY(0.5));
-  } else if (exhibitIndex === 3) {
-    // 04: Dual Simplex — Converging half-spaces from infeasible side to vertex
-    ctx.strokeStyle = 'rgba(242, 236, 226, 0.35)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(toX(-0.04), toY(0.75)); ctx.lineTo(toX(0.95), toY(0.12)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(toX(0.15), toY(0.95)); ctx.lineTo(toX(0.65), toY(-0.04)); ctx.stroke();
-
-    ctx.fillStyle = 'rgba(243, 181, 98, 0.16)';
-    ctx.beginPath();
-    ctx.moveTo(toX(0.38), toY(0.48));
-    ctx.lineTo(toX(0.92), toY(0.14));
-    ctx.lineTo(toX(0.92), toY(0.92));
-    ctx.lineTo(toX(0.16), toY(0.92));
-    ctx.closePath();
-    ctx.fill();
-
-    // Dual jumps from negative region into optimal vertex
-    const jumps = [[0.14, 0.16], [0.26, 0.32], [0.38, 0.48]];
-    ctx.strokeStyle = '#F3B562';
-    ctx.lineWidth = 3.5;
-    ctx.setLineDash([8, 6]);
-    ctx.beginPath();
-    jumps.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
-    ctx.stroke();
-    ctx.setLineDash([]);
-    jumps.forEach(([x, y], idx) => {
+  switch (ex.id) {
+    case 'simplex': {
+      drawGridAndAxes(true);
+      const poly = [[0, 0], [0.68, 0], [0.56, 0.34], [0.28, 0.64], [0, 0.64]];
       ctx.beginPath();
-      ctx.arc(toX(x), toY(y), idx === 2 ? 10 : 6, 0, Math.PI * 2);
-      ctx.fillStyle = idx === 2 ? '#F3B562' : 'rgba(242, 236, 226, 0.6)';
+      poly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(243, 181, 98, 0.16)';
       ctx.fill();
-    });
-  } else {
-    // 05: Sensitivity Analysis — Shifting constraint envelope & shadow price vector
-    const basePoly = [[0, 0], [0.62, 0], [0.50, 0.38], [0.22, 0.62], [0, 0.62]];
-    const shiftPoly = [[0, 0], [0.78, 0], [0.66, 0.46], [0.34, 0.74], [0, 0.74]];
+      ctx.strokeStyle = 'rgba(242, 236, 226, 0.68)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
 
-    ctx.beginPath();
-    shiftPoly.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(184, 137, 62, 0.14)';
-    ctx.fill();
-    ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = '#B8893E';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.setLineDash([]);
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = 'rgba(184, 137, 62, 0.55)';
+      ctx.beginPath(); ctx.moveTo(toX(0), toY(0.92)); ctx.lineTo(toX(0.92), toY(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toX(0.24), toY(0.98)); ctx.lineTo(toX(0.74), toY(0)); ctx.stroke();
+      ctx.setLineDash([]);
 
-    ctx.beginPath();
-    basePoly.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(243, 181, 98, 0.20)';
-    ctx.fill();
-    ctx.strokeStyle = '#F2ECE2';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+      const path = [[0, 0], [0, 0.64], [0.28, 0.64]];
+      ctx.strokeStyle = '#F3B562';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      path.forEach(([x, y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
+      ctx.stroke();
+      path.forEach(([x, y], i) => {
+        ctx.beginPath();
+        ctx.arc(toX(x), toY(y), i === 2 ? 10 : 6, 0, Math.PI * 2);
+        ctx.fillStyle = i === 2 ? '#F3B562' : '#F2ECE2';
+        ctx.fill();
+      });
+      break;
+    }
 
-    // Shadow price delta arrow
-    ctx.strokeStyle = '#F3B562';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(toX(0.50), toY(0.38));
-    ctx.lineTo(toX(0.66), toY(0.46));
-    ctx.stroke();
-    ctx.fillStyle = '#F3B562';
-    ctx.beginPath(); ctx.arc(toX(0.50), toY(0.38), 7, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(toX(0.66), toY(0.46), 9, 0, Math.PI * 2); ctx.fill();
+    case 'quote-euler': {
+      drawGridAndAxes(false);
+      // Parabolic extremum curves
+      for (let k = -1; k <= 1; k++) {
+        ctx.strokeStyle = k === 0 ? '#C99B72' : 'rgba(201, 155, 114, 0.28)';
+        ctx.lineWidth = k === 0 ? 3 : 1.5;
+        ctx.beginPath();
+        for (let s = 0; s <= 40; s++) {
+          const u = (s / 40) * 2 - 1;
+          const x = px + 44 + (s / 40) * (pw - 88);
+          const y = py + 150 - (u * u * 75) + k * 24;
+          if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#C99B72';
+      ctx.beginPath(); ctx.arc(W / 2, py + 150, 7, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#F2ECE2';
+      ctx.font = 'italic 27px "Newsreader", Georgia, serif';
+      ctx.textAlign = 'left';
+      wrapText(ctx, ex.quote, 64, py + 235, W - 128, 38);
+      break;
+    }
+
+    case 'preset-production': {
+      drawGridAndAxes(true);
+      const poly = [[0, 0], [0.72, 0], [0.46, 0.48], [0.16, 0.72], [0, 0.72]];
+      ctx.beginPath();
+      poly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(154, 155, 167, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = '#D2D3DE';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Golden profit contour lines
+      ctx.setLineDash([6, 5]);
+      for (let c = 0.45; c <= 1.05; c += 0.25) {
+        ctx.strokeStyle = c > 0.9 ? '#F3B562' : 'rgba(243, 181, 98, 0.45)';
+        ctx.lineWidth = c > 0.9 ? 3 : 1.5;
+        ctx.beginPath(); ctx.moveTo(toX(0), toY(c)); ctx.lineTo(toX(c * 0.75), toY(0)); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#F3B562';
+      ctx.beginPath(); ctx.arc(toX(0.46), toY(0.48), 9, 0, Math.PI * 2); ctx.fill();
+      break;
+    }
+
+    case 'twophase': {
+      drawGridAndAxes(true);
+      const midY = py + ph * 0.48;
+      ctx.strokeStyle = 'rgba(242, 236, 226, 0.28)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(px + 12, midY); ctx.lineTo(px + pw - 12, midY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = '#B8893E';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(px + 56, py + 58);
+      ctx.lineTo(px + 170, py + 106);
+      ctx.lineTo(px + 290, midY - 22);
+      ctx.lineTo(px + 370, midY - 22);
+      ctx.stroke();
+      ctx.fillStyle = '#F3B562';
+      ctx.beginPath(); ctx.arc(px + 370, midY - 22, 8, 0, Math.PI * 2); ctx.fill();
+
+      const poly = [[0.25, 0.15], [0.76, 0.15], [0.58, 0.44], [0.35, 0.44]];
+      ctx.beginPath();
+      poly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(243, 181, 98, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = '#F3B562';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      break;
+    }
+
+    case 'preset-diet': {
+      drawGridAndAxes(true);
+      // Upper-right >= feasible region
+      ctx.beginPath();
+      ctx.moveTo(toX(0.18), toY(0.95));
+      ctx.lineTo(toX(0.28), toY(0.56));
+      ctx.lineTo(toX(0.54), toY(0.30));
+      ctx.lineTo(toX(0.95), toY(0.18));
+      ctx.lineTo(toX(0.95), toY(0.95));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(154, 155, 167, 0.18)';
+      ctx.fill();
+
+      ctx.strokeStyle = '#D2D3DE';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(toX(0.14), toY(1.0)); ctx.lineTo(toX(0.58), toY(0.0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toX(0.02), toY(0.68)); ctx.lineTo(toX(1.0), toY(0.14)); ctx.stroke();
+
+      ctx.fillStyle = '#F3B562';
+      ctx.beginPath(); ctx.arc(toX(0.42), toY(0.43), 9, 0, Math.PI * 2); ctx.fill();
+      break;
+    }
+
+    case 'quote-dantzig': {
+      drawGridAndAxes(false);
+      // Glowing wireframe simplex polytope
+      const pts = [
+        [W / 2, py + 48],
+        [W / 2 - 125, py + 150],
+        [W / 2 + 125, py + 150],
+        [W / 2 - 72, py + 235],
+        [W / 2 + 72, py + 235]
+      ];
+      ctx.strokeStyle = 'rgba(201, 155, 114, 0.55)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke();
+        }
+      }
+      pts.forEach(([x, y], i) => {
+        ctx.beginPath();
+        ctx.arc(x, y, i === 0 ? 8 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = i === 0 ? '#F3B562' : '#F2ECE2';
+        ctx.fill();
+      });
+
+      ctx.fillStyle = '#F2ECE2';
+      ctx.font = 'italic 22px "Newsreader", Georgia, serif';
+      ctx.textAlign = 'left';
+      wrapText(ctx, ex.quote, 64, py + 292, W - 128, 32);
+      break;
+    }
+
+    case 'bigm': {
+      drawGridAndAxes(true);
+      for (let k = 0; k < 5; k++) {
+        ctx.strokeStyle = k === 2 ? '#F3B562' : 'rgba(184, 137, 62, 0.35)';
+        ctx.lineWidth = k === 2 ? 3.5 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(toX(0.12 + k * 0.12), toY(0.95));
+        ctx.lineTo(toX(0.32 + k * 0.12), toY(0.05));
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(242, 236, 226, 0.10)';
+      ctx.beginPath(); ctx.arc(toX(0.5), toY(0.5), 108, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#F3B562';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#F2ECE2';
+      ctx.font = '600 82px "Oswald", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('−M', toX(0.5), toY(0.5));
+      ctx.textBaseline = 'alphabetic';
+      break;
+    }
+
+    case 'preset-infeasible': {
+      drawGridAndAxes(true);
+      // Lower-left <= 2
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(0.32), toY(0)); ctx.lineTo(toX(0), toY(0.32)); ctx.closePath();
+      ctx.fillStyle = 'rgba(154, 155, 167, 0.25)';
+      ctx.fill();
+      ctx.strokeStyle = '#D2D3DE'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      // Upper-right >= 5
+      ctx.beginPath();
+      ctx.moveTo(toX(0.95), toY(0.28)); ctx.lineTo(toX(0.28), toY(0.95)); ctx.lineTo(toX(0.95), toY(0.95)); ctx.closePath();
+      ctx.fillStyle = 'rgba(243, 181, 98, 0.20)';
+      ctx.fill();
+      ctx.strokeStyle = '#F3B562'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      // Empty set symbol in void gap
+      ctx.fillStyle = '#F2ECE2';
+      ctx.font = '500 72px "Newsreader", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('∅', toX(0.49), toY(0.47));
+      break;
+    }
+
+    case 'preset-unbounded': {
+      drawGridAndAxes(true);
+      // Open cone region
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(0));
+      ctx.lineTo(toX(0.38), toY(0));
+      ctx.lineTo(toX(0.94), toY(0.56));
+      ctx.lineTo(toX(0.94), toY(0.94));
+      ctx.lineTo(toX(0), toY(0.94));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(154, 155, 167, 0.16)';
+      ctx.fill();
+
+      ctx.strokeStyle = '#D2D3DE';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(toX(0.38), toY(0)); ctx.lineTo(toX(0.94), toY(0.56)); ctx.stroke();
+
+      // Glowing ray shooting outward
+      ctx.strokeStyle = '#F3B562';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(toX(0.24), toY(0.26)); ctx.lineTo(toX(0.88), toY(0.88)); ctx.stroke();
+      ctx.fillStyle = '#F3B562';
+      ctx.beginPath();
+      ctx.moveTo(toX(0.92), toY(0.92));
+      ctx.lineTo(toX(0.81), toY(0.89));
+      ctx.lineTo(toX(0.89), toY(0.81));
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+
+    case 'dual': {
+      drawGridAndAxes(true);
+      ctx.strokeStyle = 'rgba(242, 236, 226, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(toX(-0.04), toY(0.75)); ctx.lineTo(toX(0.95), toY(0.12)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(toX(0.15), toY(0.95)); ctx.lineTo(toX(0.65), toY(-0.04)); ctx.stroke();
+
+      ctx.fillStyle = 'rgba(243, 181, 98, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(toX(0.38), toY(0.48));
+      ctx.lineTo(toX(0.92), toY(0.14));
+      ctx.lineTo(toX(0.92), toY(0.92));
+      ctx.lineTo(toX(0.16), toY(0.92));
+      ctx.closePath();
+      ctx.fill();
+
+      const jumps = [[0.14, 0.16], [0.26, 0.32], [0.38, 0.48]];
+      ctx.strokeStyle = '#F3B562';
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      jumps.forEach(([x, y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      jumps.forEach(([x, y], i) => {
+        ctx.beginPath();
+        ctx.arc(toX(x), toY(y), i === 2 ? 10 : 6, 0, Math.PI * 2);
+        ctx.fillStyle = i === 2 ? '#F3B562' : 'rgba(242, 236, 226, 0.6)';
+        ctx.fill();
+      });
+      break;
+    }
+
+    case 'quote-neumann': {
+      drawGridAndAxes(false);
+      // Mirrored primal / dual symmetry lines
+      const cx = W / 2;
+      ctx.strokeStyle = 'rgba(242, 236, 226, 0.25)';
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(cx, py + 24); ctx.lineTo(cx, py + 200); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = '#C99B72';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cx - 140, py + 44, 115, 130);
+      ctx.strokeStyle = '#F3B562';
+      ctx.strokeRect(cx + 25, py + 44, 115, 130);
+      ctx.fillStyle = '#F2ECE2';
+      ctx.font = '500 22px "DM Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('MAX cx', cx - 82, py + 116);
+      ctx.fillText('MIN yb', cx + 82, py + 116);
+
+      ctx.fillStyle = '#F2ECE2';
+      ctx.font = 'italic 24px "Newsreader", Georgia, serif';
+      ctx.textAlign = 'left';
+      wrapText(ctx, ex.quote, 64, py + 245, W - 128, 34);
+      break;
+    }
+
+    case 'preset-alternate': {
+      drawGridAndAxes(true);
+      const poly = [[0, 0], [0.72, 0], [0.72, 0.18], [0.28, 0.62], [0, 0.62]];
+      ctx.beginPath();
+      poly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(154, 155, 167, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(242, 236, 226, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Highlighted entire optimal edge
+      ctx.strokeStyle = '#F3B562';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(toX(0.28), toY(0.62)); ctx.lineTo(toX(0.72), toY(0.18)); ctx.stroke();
+      ctx.fillStyle = '#F3B562';
+      ctx.beginPath(); ctx.arc(toX(0.28), toY(0.62), 9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(toX(0.72), toY(0.18), 9, 0, Math.PI * 2); ctx.fill();
+      break;
+    }
+
+    case 'sensitivity': {
+      drawGridAndAxes(true);
+      const basePoly = [[0, 0], [0.62, 0], [0.50, 0.38], [0.22, 0.62], [0, 0.62]];
+      const shiftPoly = [[0, 0], [0.78, 0], [0.66, 0.46], [0.34, 0.74], [0, 0.74]];
+
+      ctx.beginPath();
+      shiftPoly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(184, 137, 62, 0.14)';
+      ctx.fill();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = '#B8893E'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      basePoly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(243, 181, 98, 0.20)';
+      ctx.fill();
+      ctx.strokeStyle = '#F2ECE2'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      ctx.strokeStyle = '#F3B562'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(toX(0.50), toY(0.38)); ctx.lineTo(toX(0.66), toY(0.46)); ctx.stroke();
+      ctx.fillStyle = '#F3B562';
+      ctx.beginPath(); ctx.arc(toX(0.50), toY(0.38), 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(toX(0.66), toY(0.46), 9, 0, Math.PI * 2); ctx.fill();
+      break;
+    }
+
+    case 'preset-shadow': {
+      drawGridAndAxes(false);
+      // B^-1 matrix grid + shadow-price bars
+      const gx = 84, gy = py + 36, gw = W - 168;
+      ctx.strokeStyle = 'rgba(242, 236, 226, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(gx, gy, gw, 160);
+      for (let r = 1; r < 3; r++) {
+        ctx.beginPath(); ctx.moveTo(gx, gy + r * 53); ctx.lineTo(gx + gw, gy + r * 53); ctx.stroke();
+      }
+      for (let c = 1; c < 3; c++) {
+        ctx.beginPath(); ctx.moveTo(gx + c * (gw / 3), gy); ctx.lineTo(gx + c * (gw / 3), gy + 160); ctx.stroke();
+      }
+      ctx.fillStyle = '#B9BAC6';
+      ctx.font = '500 24px "DM Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('B⁻¹  ·  ∂Z*/∂bₖ', gx, gy - 12);
+
+      // Dual-price sensitivity bars
+      const bars = [
+        ['y₁', 0.25, '#9A9BA7'],
+        ['y₂', 0.88, '#F3B562'],
+        ['y₃', 0.42, '#D2D3DE']
+      ];
+      bars.forEach(([lbl, val, col], idx) => {
+        const by = gy + 215 + idx * 54;
+        ctx.fillStyle = '#F2ECE2';
+        ctx.font = '500 22px "DM Mono", monospace';
+        ctx.fillText(lbl, gx, by + 22);
+        ctx.fillStyle = 'rgba(242, 236, 226, 0.12)';
+        ctx.fillRect(gx + 54, by, gw - 54, 28);
+        ctx.fillStyle = col;
+        ctx.fillRect(gx + 54, by, (gw - 54) * val, 28);
+      });
+      break;
+    }
+
+    case 'quote-kantorovich': {
+      drawGridAndAxes(false);
+      // Resource-allocation vectors radiating into feasible cone
+      const originX = px + 68, originY = py + 210;
+      const vecs = [
+        [originX + 260, originY - 125, '#C99B72'],
+        [originX + 300, originY - 40, '#F3B562'],
+        [originX + 185, originY - 160, '#F2ECE2']
+      ];
+      vecs.forEach(([vx, vy, col]) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(originX, originY); ctx.lineTo(vx, vy); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(vx, vy, 7, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = '#F2ECE2';
+      ctx.font = 'italic 22px "Newsreader", Georgia, serif';
+      ctx.textAlign = 'left';
+      wrapText(ctx, ex.quote, 64, py + 275, W - 128, 32);
+      break;
+    }
   }
 
   // Editorial bottom caption inside artwork
-  const ex = EXHIBITS[exhibitIndex];
-  ctx.fillStyle = '#F3B562';
+  ctx.fillStyle = tierAccent;
   ctx.font = '500 18px "DM Mono", monospace';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(ex.tag, 54, H - 148);
 
   ctx.fillStyle = '#F2ECE2';
-  ctx.font = '500 42px "Newsreader", Georgia, serif';
+  ctx.font = '500 40px "Newsreader", Georgia, serif';
   ctx.fillText(ex.title, 54, H - 96);
 
   ctx.fillStyle = 'rgba(242, 236, 226, 0.65)';
@@ -395,17 +807,19 @@ function makePlacardTexture(ex) {
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, 640, 260);
 
-  ctx.fillStyle = 'rgba(243, 181, 98, 0.90)';
-  ctx.font = '500 26px "DM Mono", monospace';
+  ctx.fillStyle = ex.kind === 'solver'
+    ? 'rgba(243, 181, 98, 0.92)'
+    : (ex.kind === 'preset' ? 'rgba(185, 186, 198, 0.92)' : 'rgba(201, 155, 114, 0.92)');
+  ctx.font = '500 24px "DM Mono", monospace';
   ctx.fillText(ex.tag, 6, 42);
 
   ctx.fillStyle = '#F2ECE2';
-  ctx.font = '500 54px "Newsreader", Georgia, serif';
-  ctx.fillText(ex.title, 6, 114);
+  ctx.font = '500 50px "Newsreader", Georgia, serif';
+  ctx.fillText(ex.title, 6, 112);
 
   ctx.fillStyle = 'rgba(242, 236, 226, 0.65)';
-  ctx.font = 'italic 34px "Newsreader", Georgia, serif';
-  ctx.fillText(ex.subtitle, 6, 172);
+  ctx.font = 'italic 30px "Newsreader", Georgia, serif';
+  ctx.fillText(ex.subtitle, 6, 168);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -425,36 +839,78 @@ function createBentPlaneGeometry(w, h, cols, rr, sign) {
 }
 
 /* =========================================================================
-   4. UI: LIST VIEW & SAVED MODELS DRAWER
+   4. LIST VIEW, QUOTE MODAL & SAVED MODELS DRAWER
    ========================================================================= */
-function renderListCards(artCanvases) {
+function openQuoteModal(ex) {
+  const modal = document.getElementById('quote-modal');
+  if (!modal) return;
+  document.getElementById('quote-modal-tag').textContent = ex.tag;
+  document.getElementById('quote-modal-title').textContent = ex.title;
+  document.getElementById('quote-modal-sub').textContent = ex.subtitle;
+  document.getElementById('quote-modal-body').textContent = ex.quote;
+
+  const noteEl = document.getElementById('quote-modal-note');
+  if (ex.note) {
+    noteEl.textContent = ex.note;
+    noteEl.classList.remove('hidden');
+  } else {
+    noteEl.classList.add('hidden');
+  }
+
+  const cta = document.getElementById('quote-modal-cta');
+  cta.textContent = ex.ctaLabel || 'Explore Solver →';
+  cta.href = resolveRoute(ex.ctaRoute || '/simplex');
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeQuoteModal() {
+  const modal = document.getElementById('quote-modal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+function renderListCards(artCanvases, filter = 'all') {
   const grid = document.getElementById('list-cards-grid');
   grid.innerHTML = '';
   EXHIBITS.forEach((ex, i) => {
-    const a = document.createElement('a');
-    a.className = 'list-card';
-    a.href = resolveRoute(ex.route);
+    if (filter !== 'all' && ex.kind !== filter) return;
+
+    const card = document.createElement(ex.kind === 'quote' ? 'button' : 'a');
+    if (ex.kind === 'quote') {
+      card.type = 'button';
+      card.className = `list-card list-card--${ex.kind} text-left`;
+      card.addEventListener('click', () => openQuoteModal(ex));
+    } else {
+      card.className = `list-card list-card--${ex.kind}`;
+      card.href = resolveRoute(ex.route);
+    }
 
     const mat = document.createElement('div');
-    mat.className = 'list-card-mat';
+    mat.className = `list-card-mat list-card-mat--${ex.kind}`;
     const thumb = document.createElement('canvas');
     thumb.width = 567; thumb.height = 763;
     thumb.className = 'w-full h-56 object-cover rounded';
     thumb.getContext('2d').drawImage(artCanvases[i], 0, 0);
     mat.appendChild(thumb);
 
+    const tagColor = ex.kind === 'solver' ? 'text-[#F3B562]' : (ex.kind === 'preset' ? 'text-[#B9BAC6]' : 'text-[#C99B72]');
+    const ctaText = ex.kind === 'solver' ? 'Open Solver →' : (ex.kind === 'preset' ? 'Load in Solver →' : 'Read Story →');
+
     const info = document.createElement('div');
     info.className = 'space-y-1.5';
     info.innerHTML = `
-      <div class="font-mono-ui text-[11px] tracking-[0.14em] text-[#F3B562]">${ex.tag}</div>
+      <div class="font-mono-ui text-[11px] tracking-[0.14em] ${tagColor}">${ex.tag}</div>
       <h3 class="font-serif-editorial text-xl font-medium text-[#F2ECE2]">${ex.title}</h3>
       <p class="font-serif-editorial text-xs italic text-[rgba(242,236,226,0.65)]">${ex.subtitle}</p>
       <p class="text-xs text-[rgba(242,236,226,0.60)] leading-relaxed pt-1">${ex.description}</p>
-      <div class="pt-2 font-mono-ui text-[11px] uppercase tracking-wider text-[#F2ECE2]">Open Solver &rarr;</div>
+      <div class="pt-2 font-mono-ui text-[11px] uppercase tracking-wider text-[#F2ECE2]">${ctaText}</div>
     `;
-    a.appendChild(mat);
-    a.appendChild(info);
-    grid.appendChild(a);
+    card.appendChild(mat);
+    card.appendChild(info);
+    grid.appendChild(card);
   });
 }
 
@@ -552,15 +1008,18 @@ async function initGallery() {
   const drawer = document.getElementById('presets-drawer');
   const drawerBackdrop = document.getElementById('drawer-backdrop');
   const openDrawerBtn = document.getElementById('btn-open-drawer');
+  const quoteModal = document.getElementById('quote-modal');
 
-  // Build 5 procedural artwork canvases + textures
+  let activeFilter = 'all';
+
+  // Build 15 procedural artwork canvases + textures
   const artCanvases = EXHIBITS.map((_, i) => {
     const c = document.createElement('canvas');
     drawExhibitArtwork(c, i);
     return c;
   });
 
-  renderListCards(artCanvases);
+  renderListCards(artCanvases, activeFilter);
   renderDrawer();
 
   // Wait for fonts (with 4s failsafe) so placards & artwork look crisp
@@ -568,9 +1027,8 @@ async function initGallery() {
     document.fonts.ready,
     new Promise(resolve => setTimeout(resolve, 4000))
   ]);
-  // Re-draw artwork once Google Fonts are ready
   artCanvases.forEach((c, i) => drawExhibitArtwork(c, i));
-  renderListCards(artCanvases);
+  renderListCards(artCanvases, activeFilter);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -652,7 +1110,7 @@ async function initGallery() {
   ceiling.position.y = 6.2;
   scene.add(ceiling);
 
-  // Shared exhibit assets
+  // Shared exhibit assets & 3-tier frame materials
   const PW = 1.36, PH = 1.83, PY = 1.95;
   const haloTex = makePictureLightHaloTex();
   const outerHaloGeo = createBentPlaneGeometry(1.75 * PW, 1.6 * PH, 32, 17.98, 1);
@@ -671,7 +1129,11 @@ async function initGallery() {
     depthWrite: false
   });
   const frameGeo = new THREE.BoxGeometry(PW + 0.14, PH + 0.14, 0.06);
-  const frameMat = new THREE.MeshBasicMaterial({ color: 0xB8893E });
+  const frameMats = {
+    solver: new THREE.MeshBasicMaterial({ color: 0xB8893E }),
+    preset: new THREE.MeshBasicMaterial({ color: 0x9A9BA7 }),
+    quote: new THREE.MeshBasicMaterial({ color: 0x8C6A4E })
+  };
   const artGeo = new THREE.PlaneGeometry(PW, PH);
   const placardGeo = new THREE.PlaneGeometry(1.15, 0.47);
   const placardMats = EXHIBITS.map(ex => new THREE.MeshBasicMaterial({
@@ -683,6 +1145,7 @@ async function initGallery() {
   const interactiveHits = [];
 
   function addExhibit(angle, radius, isOuter, exIndex) {
+    const ex = EXHIBITS[exIndex];
     const group = new THREE.Group();
     const x = radius * Math.cos(angle);
     const z = -radius * Math.sin(angle);
@@ -701,18 +1164,13 @@ async function initGallery() {
     shadow.position.set(0, -0.02, 0.01);
     group.add(shadow);
 
-    const frame = new THREE.Mesh(frameGeo, frameMat);
+    const frame = new THREE.Mesh(frameGeo, frameMats[ex.kind] || frameMats.solver);
     frame.position.set(0, 0, 0.045);
     group.add(frame);
 
     const art = new THREE.Mesh(artGeo, new THREE.MeshBasicMaterial({ map: artTextures[exIndex] }));
     art.position.set(0, 0, 0.077);
-    art.userData = {
-      exIndex,
-      angle,
-      isOuter,
-      route: EXHIBITS[exIndex].route
-    };
+    art.userData = { exIndex, angle, isOuter };
     group.add(art);
     interactiveHits.push(art);
 
@@ -723,13 +1181,14 @@ async function initGallery() {
     scene.add(group);
   }
 
-  // Outer wall: 30 frames
+  // Interleaved 15-exhibit placement:
+  // Outer wall (30 slots): s % 15
   for (let s = 0; s < 30; s++) {
-    addExhibit((s * 2 * Math.PI) / 30, 17.98, true, s % 5);
+    addExhibit((s * 2 * Math.PI) / 30, 17.98, true, s % 15);
   }
-  // Inner pillar: 20 frames
+  // Inner pillar (20 slots): (k + 7) % 15
   for (let k = 0; k < 20; k++) {
-    addExhibit(((k + 0.5) * 2 * Math.PI) / 20, 12.22, false, (k + 2) % 5);
+    addExhibit(((k + 0.5) * 2 * Math.PI) / 20, 12.22, false, (k + 7) % 15);
   }
 
   // Camera state & poses
@@ -746,7 +1205,7 @@ async function initGallery() {
   const walk0 = getWalkPose();
   let curR = walk0.r, curYaw = walk0.yaw, curY = walk0.y, curPitch = walk0.pitch;
 
-  let mode = 'walk'; // 'walk' | 'focus'
+  let mode = 'walk';
   let focusedItem = null;
   let focusAnim = null;
   let listOpen = false;
@@ -754,6 +1213,7 @@ async function initGallery() {
   let heroDismissed = false;
   let navigating = false;
 
+  const isQuoteModalOpen = () => quoteModal && quoteModal.classList.contains('open');
   const pointer = new THREE.Vector2(-99, -99);
   const pointerScreen = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
   const raycaster = new THREE.Raycaster();
@@ -832,7 +1292,7 @@ async function initGallery() {
     };
   }
 
-  function navigateToExhibit(route) {
+  function navigateToRoute(route) {
     if (navigating) return;
     navigating = true;
     const targetUrl = resolveRoute(route);
@@ -844,12 +1304,21 @@ async function initGallery() {
     setTimeout(() => { window.location.href = targetUrl; }, 300);
   }
 
+  function activateFocusedExhibit(item) {
+    const ex = EXHIBITS[item.exIndex];
+    if (ex.kind === 'quote') {
+      openQuoteModal(ex);
+    } else {
+      navigateToRoute(ex.route);
+    }
+  }
+
   // Input listeners
   let dragStart = null;
   let dragged = false;
 
   canvas.addEventListener('pointerdown', e => {
-    if (listOpen || drawerOpen) return;
+    if (listOpen || drawerOpen || isQuoteModalOpen()) return;
     dragStart = { x: e.clientX, y: e.clientY, lastX: e.clientX };
     dragged = false;
     canvas.classList.add('dragging');
@@ -881,7 +1350,7 @@ async function initGallery() {
     canvas.classList.remove('dragging');
     const wasClick = !dragged;
     dragStart = null;
-    if (!wasClick || listOpen || drawerOpen) return;
+    if (!wasClick || listOpen || drawerOpen || isQuoteModalOpen()) return;
 
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -890,7 +1359,7 @@ async function initGallery() {
     if (hits.length) {
       const hit = hits[0].object;
       if (mode === 'focus' && focusedItem && focusedItem.angle === hit.userData.angle && focusedItem.isOuter === hit.userData.isOuter) {
-        navigateToExhibit(hit.userData.route);
+        activateFocusedExhibit(focusedItem);
       } else {
         startFocusOn(hit);
       }
@@ -900,7 +1369,7 @@ async function initGallery() {
   });
 
   canvas.addEventListener('wheel', e => {
-    if (listOpen || drawerOpen) return;
+    if (listOpen || drawerOpen || isQuoteModalOpen()) return;
     e.preventDefault();
     if (mode === 'focus') exitFocus();
     dismissHero();
@@ -909,12 +1378,13 @@ async function initGallery() {
 
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (drawerOpen) closeDrawer();
+      if (isQuoteModalOpen()) closeQuoteModal();
+      else if (drawerOpen) closeDrawer();
       else if (listOpen) setView('hall');
       else if (mode === 'focus') exitFocus();
       return;
     }
-    if (listOpen || drawerOpen) return;
+    if (listOpen || drawerOpen || isQuoteModalOpen()) return;
     if (e.key === 'ArrowRight') {
       if (mode === 'focus') exitFocus();
       dismissHero();
@@ -924,7 +1394,7 @@ async function initGallery() {
       dismissHero();
       targetTh -= 0.22;
     } else if (e.key === 'Enter' && mode === 'focus' && focusedItem) {
-      navigateToExhibit(focusedItem.route);
+      activateFocusedExhibit(focusedItem);
     }
   });
 
@@ -937,6 +1407,24 @@ async function initGallery() {
     if (mode === 'focus') exitFocus();
     dismissHero();
     targetTh += 0.26;
+  });
+
+  // Filter chips in List View
+  document.querySelectorAll('#list-filters .filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      activeFilter = chip.dataset.filter || 'all';
+      document.querySelectorAll('#list-filters .filter-chip').forEach(c => {
+        c.classList.toggle('active', c === chip);
+      });
+      renderListCards(artCanvases, activeFilter);
+    });
+  });
+
+  // Quote modal listeners
+  document.getElementById('quote-modal-close').addEventListener('click', closeQuoteModal);
+  document.getElementById('quote-modal-stay').addEventListener('click', closeQuoteModal);
+  quoteModal.addEventListener('click', e => {
+    if (e.target === quoteModal) closeQuoteModal();
   });
 
   // View & Drawer controls
@@ -979,6 +1467,7 @@ async function initGallery() {
   // Opening curtain lift + forward entrance glide
   veil.classList.add('hidden-veil');
   hero.classList.add('entered');
+  let openingStepper = null;
   if (!reducedMotion) {
     const startTh = th - 0.14;
     const endTh = th;
@@ -986,7 +1475,7 @@ async function initGallery() {
     targetTh = endTh;
     let openT = 0;
     const openDur = 1.4;
-    const stepOpen = dt => {
+    openingStepper = dt => {
       if (heroDismissed || mode === 'focus') return false;
       openT += dt;
       const p = Math.min(1, openT / openDur);
@@ -995,7 +1484,6 @@ async function initGallery() {
       targetTh = th;
       return p < 1;
     };
-    var openingStepper = stepOpen;
   }
 
   // Render loop
@@ -1028,20 +1516,22 @@ async function initGallery() {
     applyCamera();
 
     // Hover & cursor pill update
-    if (!listOpen && !drawerOpen) {
+    if (!listOpen && !drawerOpen && !isQuoteModalOpen()) {
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(interactiveHits, false);
       hoveredHit = hits.length ? hits[0].object : null;
       canvas.classList.toggle('focused', Boolean(hoveredHit) || mode === 'focus');
 
       if (mode === 'focus' && focusedItem) {
-        cursorPill.textContent = `OPEN ${EXHIBITS[focusedItem.exIndex].title.toUpperCase()} →`;
+        const ex = EXHIBITS[focusedItem.exIndex];
+        cursorPill.textContent = ex.pill;
         const isTouch = 'ontouchstart' in window && pointerScreen.x === window.innerWidth / 2;
         cursorPill.style.left = `${isTouch ? window.innerWidth / 2 : pointerScreen.x}px`;
         cursorPill.style.top = `${isTouch ? window.innerHeight * 0.62 : pointerScreen.y - 26}px`;
         cursorPill.classList.add('visible');
       } else if (hoveredHit) {
-        cursorPill.textContent = `VIEW ${EXHIBITS[hoveredHit.userData.exIndex].title.toUpperCase()}`;
+        const ex = EXHIBITS[hoveredHit.userData.exIndex];
+        cursorPill.textContent = ex.title.toUpperCase();
         cursorPill.style.left = `${pointerScreen.x}px`;
         cursorPill.style.top = `${pointerScreen.y - 26}px`;
         cursorPill.classList.add('visible');

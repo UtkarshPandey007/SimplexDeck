@@ -111,19 +111,27 @@
   <div id="cursor-pill" class="cursor-pill" aria-hidden="true">OPEN SOLVER &rarr;</div>
 
   <!-- Full-Screen List View Overlay -->
-  <section id="list" aria-label="All LP Solver Operations">
-    <div class="max-w-6xl mx-auto space-y-8">
+  <section id="list" aria-label="Curated LP Gallery Exhibits">
+    <div class="max-w-6xl mx-auto space-y-6">
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[rgba(242,236,226,0.15)] pb-6">
         <div class="space-y-2">
           <div class="font-mono-ui text-xs uppercase tracking-[0.18em] text-[#F3B562]">Exact Rational LP Suite</div>
-          <h2 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#F2ECE2]">ALL FIVE SOLVER ROOMS</h2>
+          <h2 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#F2ECE2]">15 CURATED HALL EXHIBITS</h2>
           <p class="font-serif-editorial text-sm sm:text-base text-[rgba(242,236,226,0.68)] max-w-2xl">
-            Every operation runs on exact <code class="font-mono-ui text-[#F3B562]">BigInt</code> fractions and symbolic <code class="font-mono-ui text-[#F3B562]">M</code> penalties, with step-by-step tableaus, 2D feasible region plots, and post-optimality analysis.
+            Browse all 5 live solver engines, 6 interactive LP case studies &amp; edge cases, and 4 mathematical milestones from the history of optimization.
           </p>
         </div>
         <button id="btn-back-hall" type="button" class="px-4 py-2 rounded-full border border-[rgba(242,236,226,0.35)] font-mono-ui text-xs uppercase tracking-wider text-[#F2ECE2] hover:border-[#F3B562] transition">
           &larr; Return to 3D Hall
         </button>
+      </div>
+
+      <!-- Filter Chips -->
+      <div id="list-filters" class="flex flex-wrap items-center gap-2.5" role="group" aria-label="Filter gallery exhibits">
+        <button type="button" data-filter="all" class="filter-chip active">All (15)</button>
+        <button type="button" data-filter="solver" class="filter-chip">Solvers (5)</button>
+        <button type="button" data-filter="preset" class="filter-chip">Case Studies (6)</button>
+        <button type="button" data-filter="quote" class="filter-chip">Pioneers (4)</button>
       </div>
 
       <div id="list-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -166,6 +174,34 @@
       </div>
     </div>
   </aside>
+
+  <!-- Museum Placard Modal (Pioneers & Quotes) -->
+  <div id="quote-modal" class="quote-modal" role="dialog" aria-modal="true" aria-labelledby="quote-modal-title" aria-hidden="true">
+    <div class="quote-modal-card space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div id="quote-modal-tag" class="font-mono-ui text-[11px] uppercase tracking-[0.16em] text-[#F3B562]"></div>
+          <h2 id="quote-modal-title" class="font-display text-3xl font-semibold tracking-tight text-[#F2ECE2] mt-1"></h2>
+          <div id="quote-modal-sub" class="font-serif-editorial italic text-sm text-[rgba(242,236,226,0.65)] mt-0.5"></div>
+        </div>
+        <button id="quote-modal-close" type="button" class="w-8 h-8 rounded-full border border-[rgba(242,236,226,0.28)] text-[#F2ECE2] flex items-center justify-center hover:border-[#F3B562] transition shrink-0" aria-label="Close placard">
+          &times;
+        </button>
+      </div>
+
+      <blockquote id="quote-modal-body" class="font-serif-editorial text-base sm:text-lg leading-relaxed text-[#F2ECE2] border-l-2 border-[#8C6A4E] pl-4 py-1"></blockquote>
+      <p id="quote-modal-note" class="text-xs sm:text-sm text-[rgba(242,236,226,0.70)] leading-relaxed hidden"></p>
+
+      <div class="pt-3 border-t border-[rgba(242,236,226,0.15)] flex flex-wrap items-center justify-between gap-3">
+        <button id="quote-modal-stay" type="button" class="font-mono-ui text-xs text-[rgba(242,236,226,0.65)] hover:text-[#F2ECE2] transition">
+          &larr; Stay in Gallery
+        </button>
+        <a id="quote-modal-cta" href="/simplex" class="px-5 py-2.5 rounded-xl bg-[#F2ECE2] hover:bg-[#E2D8C8] text-[#1F1D24] font-display uppercase tracking-wider text-xs font-semibold transition">
+          Explore Solver &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="./js/gallery.js"></script>
 </body>

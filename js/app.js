@@ -67,6 +67,77 @@ const METHOD_DEFAULTS = {
   }
 };
 
+const GALLERY_PRESETS = {
+  production: {
+    label: 'Factory Production Mix',
+    sense: 'max',
+    numVars: 2,
+    numCons: 3,
+    obj: [40, 30],
+    constraints: [
+      { coeffs: [1, 1], op: '<=', rhs: 12 },
+      { coeffs: [2, 1], op: '<=', rhs: 16 },
+      { coeffs: [0, 1], op: '<=', rhs: 8 }
+    ]
+  },
+  diet: {
+    label: 'The Diet Problem',
+    sense: 'min',
+    numVars: 2,
+    numCons: 2,
+    obj: [4, 3],
+    constraints: [
+      { coeffs: [2, 1], op: '>=', rhs: 10 },
+      { coeffs: [1, 3], op: '>=', rhs: 12 }
+    ]
+  },
+  unbounded: {
+    label: 'Unbounded Polytope',
+    sense: 'max',
+    numVars: 2,
+    numCons: 2,
+    obj: [2, 1],
+    constraints: [
+      { coeffs: [1, -1], op: '<=', rhs: 10 },
+      { coeffs: [2, -1], op: '<=', rhs: 40 }
+    ]
+  },
+  infeasible: {
+    label: 'Infeasible Half-Spaces',
+    sense: 'max',
+    numVars: 2,
+    numCons: 2,
+    obj: [3, 2],
+    constraints: [
+      { coeffs: [1, 1], op: '<=', rhs: 2 },
+      { coeffs: [1, 1], op: '>=', rhs: 5 }
+    ]
+  },
+  alternate: {
+    label: 'Alternate Optima Edge',
+    sense: 'max',
+    numVars: 2,
+    numCons: 2,
+    obj: [2, 4],
+    constraints: [
+      { coeffs: [1, 2], op: '<=', rhs: 10 },
+      { coeffs: [1, 1], op: '<=', rhs: 6 }
+    ]
+  },
+  shadow: {
+    label: 'Shadow Prices & Bottlenecks',
+    sense: 'max',
+    numVars: 4,
+    numCons: 3,
+    obj: [3, 4, 1, 7],
+    constraints: [
+      { coeffs: [8, 3, 4, 1], op: '<=', rhs: 7 },
+      { coeffs: [2, 6, 1, 5], op: '<=', rhs: 3 },
+      { coeffs: [1, 4, 5, 2], op: '<=', rhs: 8 }
+    ]
+  }
+};
+
 const state = {
   method: 'simplex',
   sense: 'max',
@@ -874,6 +945,9 @@ if (window.location.protocol === 'file:') {
   }
 
   const routeMethod = detectMethodFromLocation();
+  const presetKey = new URLSearchParams(window.location.search).get('preset');
+  const urlPreset = presetKey ? GALLERY_PRESETS[presetKey.toLowerCase()] : null;
+
   if (pending && Array.isArray(pending.obj) && Array.isArray(pending.constraints)) {
     state.method = pending.method || routeMethod;
     state.sense = pending.sense || 'max';
@@ -881,10 +955,24 @@ if (window.location.protocol === 'file:') {
     state.numCons = pending.numCons || pending.constraints.length || 2;
     state.obj = pending.obj.slice();
     state.constraints = pending.constraints.map(c => ({ coeffs: c.coeffs.slice(), op: c.op, rhs: c.rhs }));
+    state.addVarCoeffs = new Array(state.numCons).fill(1);
     state.hasUserEdited = true;
     renderFormInputs();
     renderMethodTabs();
     runAndRender();
+  } else if (urlPreset) {
+    state.method = routeMethod;
+    state.sense = urlPreset.sense;
+    state.numVars = urlPreset.numVars;
+    state.numCons = urlPreset.numCons;
+    state.obj = urlPreset.obj.slice();
+    state.constraints = urlPreset.constraints.map(c => ({ coeffs: c.coeffs.slice(), op: c.op, rhs: c.rhs }));
+    state.addVarCoeffs = new Array(urlPreset.numCons).fill(1);
+    state.hasUserEdited = true;
+    renderFormInputs();
+    renderMethodTabs();
+    runAndRender();
+    showToast(`Loaded preset: ${urlPreset.label}`);
   } else {
     switchMethod(routeMethod, false);
   }
