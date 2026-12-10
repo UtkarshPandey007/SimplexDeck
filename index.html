@@ -20,8 +20,8 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" /></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Oswald:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Oswald:wght@500;600&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="./css/styles.css" />
   <script type="application/ld+json">
   {
@@ -34,168 +34,139 @@
     "description": "Interactive Linear Programming and Sensitivity Analysis solver supporting Standard Simplex, Two-Phase, Big-M, Dual Simplex, and 2D feasible region plotting."
   }
   </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
 </head>
-<body class="antialiased selection:bg-fuchsia-200 selection:text-indigo-950">
+<body class="gallery-body antialiased">
 
-  <!-- Top Navigation -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
-    <header class="glass-card rounded-3xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl sunset-card flex items-center justify-center text-white font-extrabold text-base shadow-md">
-          Z*
-        </div>
-        <div>
-          <span class="block text-base sm:text-lg font-extrabold tracking-tight text-indigo-950 leading-tight">SimplexDeck</span>
-          <span class="block text-[11px] font-medium text-indigo-900/60">Linear Programming &amp; Sensitivity Suite</span>
-        </div>
-      </a>
-
-      <nav aria-label="Primary subpages" class="flex flex-wrap items-center gap-1.5 bg-white/60 p-1.5 rounded-2xl border border-white/80">
-        <a href="/" class="px-3 py-1.5 rounded-xl text-xs font-bold sunset-btn text-white transition">Home</a>
-        <a href="/simplex" data-subpage="simplex" class="subpage-link px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-950/75 hover:bg-white/80 transition">Standard Simplex</a>
-        <a href="/twophase" data-subpage="twophase" class="subpage-link px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-950/75 hover:bg-white/80 transition">Two-Phase</a>
-        <a href="/bigm" data-subpage="bigm" class="subpage-link px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-950/75 hover:bg-white/80 transition">Big-M</a>
-        <a href="/dual" data-subpage="dual" class="subpage-link px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-950/75 hover:bg-white/80 transition">Dual Simplex</a>
-        <a href="/sensitivity" data-subpage="sensitivity" class="subpage-link px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-950/75 hover:bg-white/80 transition">Sensitivity</a>
-      </nav>
-    </header>
+  <!-- Opening Curtain Veil -->
+  <div id="veil" aria-hidden="true">
+    <div class="font-serif-editorial text-2xl tracking-tight text-[#F2ECE2]">SimplexDeck</div>
+    <div class="font-mono-ui text-[11px] uppercase tracking-[0.2em] text-[#F3B562]">Preparing 3D Hall</div>
   </div>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- 3D WebGL Corridor Canvas -->
+  <canvas id="gl-canvas" aria-label="Interactive 3D SimplexDeck gallery corridor"></canvas>
 
-    <!-- Hero Overview -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-      <div class="lg:col-span-7 sunset-card rounded-3xl p-6 sm:p-8 text-white flex flex-col justify-between border border-white/50">
-        <div class="space-y-4">
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase pill-glass">
-            Exact Rational LP Engine
-          </span>
-          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight drop-shadow-sm">
-            Solve Linear Programs with Exact Fractions &amp; Step-by-Step Tableaus
-          </h1>
-          <p class="text-sm text-white/95 leading-relaxed max-w-2xl">
-            SimplexDeck is an interactive Operations Research workspace for solving Linear Programming models up to 6 variables and 6 constraints—showing every pivot column, leaving row, ratio test, 2D feasible region plot, and post-optimality sensitivity range directly in your browser.
+  <!-- Floating Top Navigation -->
+  <header class="gallery-nav">
+    <a href="/" data-home-link="true" class="gallery-brand">
+      <span class="w-7 h-7 rounded-md bg-[#2A2631] border border-[#B8893E] flex items-center justify-center font-mono-ui text-xs text-[#F3B562]">Z*</span>
+      <span>SimplexDeck</span>
+    </a>
+
+    <nav aria-label="Primary subpages" class="gallery-links">
+      <a href="#hall" id="nav-hall-link" class="gallery-link active">Hall</a>
+      <a href="/simplex" data-subpage="simplex" class="gallery-link subpage-link">Simplex</a>
+      <a href="/twophase" data-subpage="twophase" class="gallery-link subpage-link">Two-Phase</a>
+      <a href="/bigm" data-subpage="bigm" class="gallery-link subpage-link">Big-M</a>
+      <a href="/dual" data-subpage="dual" class="gallery-link subpage-link">Dual</a>
+      <a href="/sensitivity" data-subpage="sensitivity" class="gallery-link subpage-link">Sensitivity</a>
+    </nav>
+
+    <button id="btn-open-drawer" type="button" class="drawer-trigger" aria-controls="presets-drawer" aria-expanded="false">
+      <span>Presets &amp; Saved</span>
+      <span id="drawer-count" class="drawer-badge">4</span>
+    </button>
+  </header>
+
+  <!-- Opening Hero Headline Overlay -->
+  <div id="gallery-hero" class="gallery-hero">
+    <span class="mask-line">
+      <span class="hero-kicker">YOU ARE WALKING THROUGH</span>
+    </span>
+    <div class="hero-headline-row">
+      <h1 class="hero-title">
+        <span class="mask-line"><span>SIMPLEXDECK</span></span>
+      </h1>
+      <span class="mask-line">
+        <button id="btn-open-list" type="button" class="hero-all-link">OPEN ALL SOLVERS &rarr;</button>
+      </span>
+    </div>
+  </div>
+
+  <!-- Bottom-Left Walk Controls -->
+  <div id="walk-controls" class="walk-controls">
+    <button id="walk-prev" type="button" class="walk-arrow" aria-label="Walk backward along corridor">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button id="walk-next" type="button" class="walk-arrow" aria-label="Walk forward along corridor">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <span class="walk-hint hidden sm:inline">SCROLL, DRAG, OR ARROWS &middot; CLICK EXHIBIT</span>
+  </div>
+
+  <!-- Bottom-Right Hall / List Toggle -->
+  <div class="hall-toggle" role="group" aria-label="Gallery view mode">
+    <button id="toggle-hall" type="button" class="active">HALL</button>
+    <button id="toggle-list" type="button">LIST</button>
+  </div>
+
+  <!-- Focused Exhibit Cursor Pill -->
+  <div id="cursor-pill" class="cursor-pill" aria-hidden="true">OPEN SOLVER &rarr;</div>
+
+  <!-- Full-Screen List View Overlay -->
+  <section id="list" aria-label="All LP Solver Operations">
+    <div class="max-w-6xl mx-auto space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[rgba(242,236,226,0.15)] pb-6">
+        <div class="space-y-2">
+          <div class="font-mono-ui text-xs uppercase tracking-[0.18em] text-[#F3B562]">Exact Rational LP Suite</div>
+          <h2 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-[#F2ECE2]">ALL FIVE SOLVER ROOMS</h2>
+          <p class="font-serif-editorial text-sm sm:text-base text-[rgba(242,236,226,0.68)] max-w-2xl">
+            Every operation runs on exact <code class="font-mono-ui text-[#F3B562]">BigInt</code> fractions and symbolic <code class="font-mono-ui text-[#F3B562]">M</code> penalties, with step-by-step tableaus, 2D feasible region plots, and post-optimality analysis.
           </p>
         </div>
-
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <a href="/simplex" data-subpage="simplex" class="subpage-link inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-indigo-950 text-white text-xs sm:text-sm font-bold shadow-lg hover:bg-indigo-900 transition">
-            Launch Standard Simplex &rarr;
-          </a>
-          <a href="/sensitivity" data-subpage="sensitivity" class="subpage-link inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl pill-glass text-white text-xs sm:text-sm font-bold transition">
-            Open Sensitivity Lab
-          </a>
-        </div>
+        <button id="btn-back-hall" type="button" class="px-4 py-2 rounded-full border border-[rgba(242,236,226,0.35)] font-mono-ui text-xs uppercase tracking-wider text-[#F2ECE2] hover:border-[#F3B562] transition">
+          &larr; Return to 3D Hall
+        </button>
       </div>
 
-      <div class="lg:col-span-5 midnight-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between border border-white/15 space-y-5">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-purple-200/80">What This Site Does</span>
-          <h2 class="text-xl font-extrabold text-white mt-1">Built for Clarity &amp; Exactness</h2>
-        </div>
+      <div id="list-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-        <ul class="space-y-3 text-xs sm:text-sm text-purple-100/90">
-          <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold text-amber-200 shrink-0 mt-0.5">1</span>
-            <span><strong class="text-white">Zero Rounding Drift:</strong> Exact <code class="font-mono-math text-amber-200">BigInt</code> rational fractions plus symbolic <code class="font-mono-math text-amber-200">M</code> arithmetic, toggleable between Fractions and Decimals.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold text-amber-200 shrink-0 mt-0.5">2</span>
-            <span><strong class="text-white">Full Tableau Walkthroughs:</strong> Step through every iteration one pivot at a time or view all tableaus together with a final conclusion summary.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold text-amber-200 shrink-0 mt-0.5">3</span>
-            <span><strong class="text-white">2D Geometry &amp; High-Dim View:</strong> Plots feasible polygons and pivot paths for 2-variable models, and optimal variable bars for 3–6 variables.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-[11px] font-bold text-amber-200 shrink-0 mt-0.5">4</span>
-            <span><strong class="text-white">Edge-Case Detection:</strong> Automatically identifies alternate optima, unbounded rays, and infeasible constraint sets.</span>
-          </li>
-        </ul>
-      </div>
-    </section>
+      <footer class="pt-6 border-t border-[rgba(242,236,226,0.15)] text-center text-xs text-[rgba(242,236,226,0.60)] flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <span>Made with ❤️ by Phantom</span>
+        <span>&middot;</span>
+        <a href="https://github.com/UtkarshPandey007/SimplexDeck/issues/new?template=bug_report.md" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#F2ECE2] hover:text-[#F3B562] underline underline-offset-2 transition">
+          Report a Bug
+        </a>
+      </footer>
+    </div>
+  </section>
 
-    <!-- Operations & Subpages Grid -->
-    <section class="glass-card rounded-3xl p-6 space-y-5">
+  <!-- Slide-Out Presets & Saved Models Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="presets-drawer" class="drawer" aria-label="Presets and Saved Models">
+    <div class="flex items-center justify-between pb-4 border-b border-[rgba(242,236,226,0.15)]">
       <div>
-        <h2 class="text-lg font-extrabold text-indigo-950">Choose an Operation</h2>
-        <p class="text-xs text-indigo-900/65">Each subpage opens with a ready-to-solve example that you can edit or clear for your own model.</p>
+        <div class="font-mono-ui text-[11px] uppercase tracking-[0.16em] text-[#F3B562]">Quick Launch</div>
+        <h2 class="font-display text-2xl font-semibold text-[#F2ECE2] tracking-wide mt-0.5">PRESETS &amp; SAVED</h2>
+      </div>
+      <button id="btn-close-drawer" type="button" class="w-8 h-8 rounded-full border border-[rgba(242,236,226,0.25)] text-[#F2ECE2] flex items-center justify-center hover:border-[#F3B562] transition" aria-label="Close drawer">
+        &times;
+      </button>
+    </div>
+
+    <div class="mt-5 space-y-6 flex-1">
+      <div class="space-y-2.5">
+        <div class="font-mono-ui text-[11px] uppercase tracking-[0.14em] text-[rgba(242,236,226,0.60)]">Standard Presets</div>
+        <div id="drawer-presets-list" class="space-y-2.5"></div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <a href="/simplex" data-subpage="simplex" class="subpage-link group rounded-2xl bg-white/75 hover:bg-white border border-purple-100 p-5 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition">
-          <div class="space-y-2">
-            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-purple-100 text-indigo-950 text-[11px] font-bold">Primal LP</span>
-            <h3 class="text-base font-extrabold text-indigo-950 group-hover:text-fuchsia-700 transition">Standard Simplex</h3>
-            <p class="text-xs text-indigo-900/70 leading-relaxed">
-              Solves maximization and minimization problems with <code class="font-mono-math">&le;</code> constraints using Bland's anti-cycling rule and exact ratio tests.
-            </p>
-          </div>
-          <span class="text-xs font-bold text-fuchsia-700">Open Standard Simplex &rarr;</span>
-        </a>
-
-        <a href="/twophase" data-subpage="twophase" class="subpage-link group rounded-2xl bg-white/75 hover:bg-white border border-purple-100 p-5 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition">
-          <div class="space-y-2">
-            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-pink-100 text-indigo-950 text-[11px] font-bold">Mixed Constraints</span>
-            <h3 class="text-base font-extrabold text-indigo-950 group-hover:text-fuchsia-700 transition">Two-Phase Simplex</h3>
-            <p class="text-xs text-indigo-900/70 leading-relaxed">
-              Handles <code class="font-mono-math">&ge;</code> and <code class="font-mono-math">=</code> constraints by minimizing artificial variables in Phase I, cleaning redundant rows, and optimizing Z in Phase II.
-            </p>
-          </div>
-          <span class="text-xs font-bold text-fuchsia-700">Open Two-Phase &rarr;</span>
-        </a>
-
-        <a href="/bigm" data-subpage="bigm" class="subpage-link group rounded-2xl bg-white/75 hover:bg-white border border-purple-100 p-5 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition">
-          <div class="space-y-2">
-            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-indigo-950 text-[11px] font-bold">Symbolic Penalty</span>
-            <h3 class="text-base font-extrabold text-indigo-950 group-hover:text-fuchsia-700 transition">Big-M Method</h3>
-            <p class="text-xs text-indigo-900/70 leading-relaxed">
-              Solves mixed-constraint LPs in a single phase using exact symbolic <code class="font-mono-math">M</code> coefficients instead of large numerical approximations.
-            </p>
-          </div>
-          <span class="text-xs font-bold text-fuchsia-700">Open Big-M &rarr;</span>
-        </a>
-
-        <a href="/dual" data-subpage="dual" class="subpage-link group rounded-2xl bg-white/75 hover:bg-white border border-purple-100 p-5 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition">
-          <div class="space-y-2">
-            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-950 text-[11px] font-bold">Dual Feasible</span>
-            <h3 class="text-base font-extrabold text-indigo-950 group-hover:text-fuchsia-700 transition">Dual Simplex</h3>
-            <p class="text-xs text-indigo-900/70 leading-relaxed">
-              Starts from a dual-feasible tableau and restores primal feasibility by pivoting out the most negative basic variable <code class="font-mono-math">x_B</code>.
-            </p>
-          </div>
-          <span class="text-xs font-bold text-fuchsia-700">Open Dual Simplex &rarr;</span>
-        </a>
-
-        <a href="/sensitivity" data-subpage="sensitivity" class="subpage-link group rounded-2xl bg-white/75 hover:bg-white border border-purple-100 p-5 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition md:col-span-2 lg:col-span-2">
-          <div class="space-y-2">
-            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-100 text-indigo-950 text-[11px] font-bold">Post-Optimality Lab</span>
-            <h3 class="text-base font-extrabold text-indigo-950 group-hover:text-fuchsia-700 transition">Sensitivity Analysis (5 Operations)</h3>
-            <p class="text-xs text-indigo-900/70 leading-relaxed">
-              Compute allowable RHS ranges (<code class="font-mono-math">&Delta;b_k</code>) and shadow prices, objective cost ranges (<code class="font-mono-math">&Delta;c_k</code>), constraint matrix coefficient bounds (<code class="font-mono-math">&Delta;a_rk</code>), add a new decision variable, or delete an existing variable.
-            </p>
-          </div>
-          <span class="text-xs font-bold text-fuchsia-700">Open Sensitivity Analysis &rarr;</span>
-        </a>
+      <div class="space-y-2.5 pt-4 border-t border-[rgba(242,236,226,0.15)]">
+        <div class="flex items-center justify-between">
+          <span class="font-mono-ui text-[11px] uppercase tracking-[0.14em] text-[rgba(242,236,226,0.60)]">Saved Models</span>
+          <span class="font-mono-ui text-[11px] text-[rgba(242,236,226,0.45)]">localStorage</span>
+        </div>
+        <div id="drawer-saved-list" class="space-y-2.5"></div>
       </div>
-    </section>
-  </main>
+    </div>
+  </aside>
 
-  <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center text-xs text-indigo-900/55 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-    <span>Made with ❤️ by Phantom</span>
-    <span>&middot;</span>
-    <a href="https://github.com/UtkarshPandey007/SimplexDeck/issues/new?template=bug_report.md" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-900/75 hover:text-fuchsia-700 underline underline-offset-2 transition">
-      Report a Bug
-    </a>
-  </footer>
-
-  <script>
-    if (window.location.protocol === 'file:') {
-      document.querySelectorAll('.subpage-link').forEach(a => {
-        const m = a.dataset.subpage;
-        if (m) a.href = `./solver.html?method=${m}`;
-      });
-    }
-  </script>
+  <script type="module" src="./js/gallery.js"></script>
 </body>
 </html>

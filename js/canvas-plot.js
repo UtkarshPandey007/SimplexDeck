@@ -1,5 +1,5 @@
 /* =========================================================================
-   7. 2D FEASIBLE REGION PLOTTER (White-on-Sunset Canvas Theme)
+   7. 2D FEASIBLE REGION PLOTTER (Dark Charcoal & Candlelit Gold Canvas)
    ========================================================================= */
 function clipPolygonHalfPlane(poly, a, b, c) {
   const eps = 1e-9;
@@ -37,16 +37,16 @@ function renderHeroVisual() {
       barsEl.innerHTML = res.values.map((v, i) => {
         const pct = Math.round((Math.max(0, v.toNumber()) / maxV) * 100);
         return `
-          <div class="flex items-center gap-3 text-xs font-mono-math text-white">
-            <span class="w-8 text-right font-bold">${formatVarName('x', i + 1)}</span>
-            <div class="flex-1 h-2.5 rounded-full bg-white/25 overflow-hidden">
-              <div class="h-full rounded-full bg-white shadow-sm" style="width:${pct}%"></div>
+          <div class="flex items-center gap-3 text-xs font-mono-math text-[#F2ECE2]">
+            <span class="w-8 text-right font-bold text-[#F3B562]">${formatVarName('x', i + 1)}</span>
+            <div class="flex-1 h-2.5 rounded-full bg-[rgba(242,236,226,0.12)] overflow-hidden">
+              <div class="h-full rounded-full bg-[#F3B562]" style="width:${pct}%"></div>
             </div>
             <span class="w-14 text-left font-bold">${v.toStr(state.numFormat)}</span>
           </div>`;
       }).join('');
     } else {
-      barsEl.innerHTML = '<div class="text-xs text-white/85">Solve the model to view optimal variable distribution.</div>';
+      barsEl.innerHTML = '<div class="font-serif-editorial text-xs text-[rgba(242,236,226,0.65)]">Solve the model to view optimal variable distribution.</div>';
     }
     return;
   }
@@ -88,10 +88,11 @@ function renderHeroVisual() {
   const toX = x => padL + (x / maxCoord) * plotW;
   const toY = y => padT + plotH - (y / maxCoord) * plotH;
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  // Warm cream gridlines on charcoal
+  ctx.strokeStyle = 'rgba(242, 236, 226, 0.16)';
   ctx.lineWidth = 1;
-  ctx.font = '10px Inter, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = '10px "DM Mono", monospace';
+  ctx.fillStyle = 'rgba(242, 236, 226, 0.70)';
   for (let i = 0; i <= 4; i++) {
     const val = (maxCoord / 4) * i;
     const x = toX(val), y = toY(val);
@@ -102,13 +103,13 @@ function renderHeroVisual() {
   }
 
   if (!state.result) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.strokeStyle = 'rgba(242, 236, 226, 0.45)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(242, 236, 226, 0.72)';
+    ctx.font = '500 12px "Newsreader", serif';
     ctx.textAlign = 'center';
     ctx.fillText('Enter constraints below and click Solve Model', padL + plotW / 2, padT + plotH / 2);
     return;
@@ -136,10 +137,10 @@ function renderHeroVisual() {
     ctx.moveTo(toX(poly[0].x), toY(poly[0].y));
     for (let i = 1; i < poly.length; i++) ctx.lineTo(toX(poly[i].x), toY(poly[i].y));
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.fillStyle = 'rgba(243, 181, 98, 0.18)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#F3B562';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
   }
 
@@ -152,7 +153,7 @@ function renderHeroVisual() {
       ctx.beginPath();
       ctx.moveTo(toX(pts[0].x), toY(pts[0].y));
       ctx.lineTo(toX(pts[1].x), toY(pts[1].y));
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.strokeStyle = 'rgba(184, 137, 62, 0.55)';
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 3]);
       ctx.stroke();
@@ -166,24 +167,30 @@ function renderHeroVisual() {
       ctx.beginPath();
       ctx.moveTo(toX(path[0].x), toY(path[0].y));
       for (let i = 1; i < path.length; i++) ctx.lineTo(toX(path[i].x), toY(path[i].y));
-      ctx.strokeStyle = '#1b2152';
+      ctx.strokeStyle = '#F2ECE2';
       ctx.lineWidth = 2.6;
       ctx.stroke();
     }
     path.forEach((p, idx) => {
       const isLastOpt = idx === path.length - 1 && state.result.status === 'optimal';
+      if (isLastOpt) {
+        ctx.beginPath();
+        ctx.arc(toX(p.x), toY(p.y), 11, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(243, 181, 98, 0.28)';
+        ctx.fill();
+      }
       ctx.beginPath();
       ctx.arc(toX(p.x), toY(p.y), isLastOpt ? 6 : 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = isLastOpt ? '#ffffff' : '#1b2152';
+      ctx.fillStyle = isLastOpt ? '#F3B562' : '#F2ECE2';
       ctx.fill();
-      ctx.strokeStyle = isLastOpt ? '#1b2152' : '#ffffff';
+      ctx.strokeStyle = isLastOpt ? '#1F1D24' : '#26232C';
       ctx.lineWidth = 2;
       ctx.stroke();
     });
   }
   ctx.restore();
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.strokeStyle = 'rgba(242, 236, 226, 0.55)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH);

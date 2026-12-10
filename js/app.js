@@ -140,8 +140,8 @@ function renderMethodTabs() {
   document.querySelectorAll('.method-btn').forEach(btn => {
     const active = btn.dataset.method === state.method;
     btn.className = active
-      ? 'method-btn px-3 py-1.5 rounded-xl text-xs font-bold sunset-btn text-white transition'
-      : 'method-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-950/75 hover:bg-white/80 transition';
+      ? 'method-btn px-3 py-1.5 rounded-lg font-mono-ui text-xs font-medium bg-[#F3B562] text-[#1F1D24] transition'
+      : 'method-btn px-3 py-1.5 rounded-lg font-mono-ui text-xs text-[rgba(242,236,226,0.65)] hover:text-[#F2ECE2] hover:bg-[#34303D] transition';
   });
   const meta = METHOD_META[state.method];
   document.getElementById('hero-method-pill').textContent = meta.label;
@@ -160,7 +160,7 @@ function renderFormInputs() {
   for (let j = 0; j < state.numVars; j++) {
     if (j > 0) {
       const plus = document.createElement('span');
-      plus.className = 'text-purple-400 font-bold text-sm';
+      plus.className = 'text-[#F3B562] font-mono-math font-bold text-sm';
       plus.textContent = '+';
       objWrap.appendChild(plus);
     }
@@ -169,10 +169,10 @@ function renderFormInputs() {
     const inp = document.createElement('input');
     inp.type = 'number'; inp.step = 'any'; inp.placeholder = '0'; inp.value = state.obj[j];
     inp.setAttribute('aria-label', `Objective coefficient for x${j + 1}`);
-    inp.className = 'w-16 sm:w-20 px-2 py-1.5 rounded-xl border border-purple-200 bg-white text-sm font-mono-math text-center text-indigo-950 font-semibold focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
+    inp.className = 'w-16 sm:w-20 px-2 py-1.5 rounded-lg border border-[rgba(242,236,226,0.22)] bg-[#1D1A23] text-sm font-mono-math text-center text-[#F2ECE2] font-semibold focus:outline-none focus:border-[#F3B562]';
     inp.addEventListener('input', e => { state.obj[j] = e.target.value; state.hasUserEdited = true; });
     const lbl = document.createElement('span');
-    lbl.className = 'font-mono-math text-sm font-bold text-indigo-950';
+    lbl.className = 'font-mono-math text-sm font-bold text-[#F2ECE2]';
     lbl.textContent = formatVarName('x', j + 1);
     grp.appendChild(inp); grp.appendChild(lbl);
     objWrap.appendChild(grp);
@@ -186,34 +186,34 @@ function renderFormInputs() {
   conWrap.innerHTML = '';
   state.constraints.forEach((con, i) => {
     const row = document.createElement('div');
-    row.className = 'flex items-center gap-2 bg-white/60 border border-purple-100 rounded-2xl px-3 py-2 min-w-max';
+    row.className = 'flex items-center gap-2 bg-[#231F29] border border-[rgba(242,236,226,0.15)] rounded-xl px-3 py-2 min-w-max';
 
     const badge = document.createElement('span');
-    badge.className = 'text-[11px] font-extrabold text-purple-400 w-5';
+    badge.className = 'font-mono-ui text-[11px] text-[#F3B562] w-6';
     badge.textContent = `C${i + 1}`;
     row.appendChild(badge);
 
     for (let j = 0; j < state.numVars; j++) {
       if (j > 0) {
         const plus = document.createElement('span');
-        plus.className = 'text-purple-300 text-xs font-bold';
+        plus.className = 'text-[rgba(242,236,226,0.45)] text-xs font-mono-math';
         plus.textContent = '+';
         row.appendChild(plus);
       }
       const inp = document.createElement('input');
       inp.type = 'number'; inp.step = 'any'; inp.placeholder = '0'; inp.value = con.coeffs[j];
       inp.setAttribute('aria-label', `Constraint ${i + 1} coefficient for x${j + 1}`);
-      inp.className = 'w-14 sm:w-16 px-1.5 py-1 rounded-xl border border-purple-200/90 bg-white text-sm font-mono-math text-center text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
+      inp.className = 'w-14 sm:w-16 px-1.5 py-1 rounded-lg border border-[rgba(242,236,226,0.22)] bg-[#1D1A23] text-sm font-mono-math text-center text-[#F2ECE2] focus:outline-none focus:border-[#F3B562]';
       inp.addEventListener('input', e => { state.constraints[i].coeffs[j] = e.target.value; state.hasUserEdited = true; });
       const lbl = document.createElement('span');
-      lbl.className = 'font-mono-math text-xs font-semibold text-indigo-900/75';
+      lbl.className = 'font-mono-math text-xs text-[rgba(242,236,226,0.75)]';
       lbl.textContent = formatVarName('x', j + 1);
       row.appendChild(inp); row.appendChild(lbl);
     }
 
     const sel = document.createElement('select');
     sel.setAttribute('aria-label', `Constraint ${i + 1} inequality sign`);
-    sel.className = 'rounded-xl border border-purple-200 bg-purple-50 px-2 py-1 text-sm font-mono-math font-extrabold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
+    sel.className = 'rounded-lg border border-[rgba(184,137,62,0.5)] bg-[#34303D] px-2 py-1 text-sm font-mono-math font-bold text-[#F3B562] focus:outline-none focus:border-[#F3B562]';
     [['<=', '≤'], ['>=', '≥'], ['=', '=']].forEach(([val, txt]) => {
       const opt = document.createElement('option');
       opt.value = val; opt.textContent = txt;
@@ -226,7 +226,7 @@ function renderFormInputs() {
     const rhsInp = document.createElement('input');
     rhsInp.type = 'number'; rhsInp.step = 'any'; rhsInp.placeholder = '0'; rhsInp.value = con.rhs;
     rhsInp.setAttribute('aria-label', `Constraint ${i + 1} right-hand side`);
-    rhsInp.className = 'w-16 sm:w-20 px-2 py-1 rounded-xl border border-purple-200 bg-white text-sm font-mono-math text-center font-bold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-400';
+    rhsInp.className = 'w-16 sm:w-20 px-2 py-1 rounded-lg border border-[rgba(242,236,226,0.22)] bg-[#1D1A23] text-sm font-mono-math text-center font-bold text-[#F2ECE2] focus:outline-none focus:border-[#F3B562]';
     rhsInp.addEventListener('input', e => { state.constraints[i].rhs = e.target.value; state.hasUserEdited = true; });
     row.appendChild(rhsInp);
 
@@ -244,7 +244,7 @@ function renderSolutionCard() {
   const iterEl = document.getElementById('footer-iter-count');
 
   if (!res) {
-    badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 text-purple-100 border border-white/25';
+    badge.className = 'px-3 py-1 rounded-full font-mono-ui text-[11px] bg-[#231F29] text-[rgba(242,236,226,0.75)] border border-[rgba(242,236,226,0.25)]';
     badge.textContent = 'Ready';
     zEl.textContent = '—';
     noteEl.textContent = 'Enter your objective and constraints below, then click Solve Model.';
@@ -255,38 +255,38 @@ function renderSolutionCard() {
   iterEl.textContent = `${res.steps.length} tableau${res.steps.length === 1 ? '' : 's'}`;
 
   if (res.status === 'optimal') {
-    badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
+    badge.className = 'px-3 py-1 rounded-full font-mono-ui text-[11px] bg-[#F3B562] text-[#1F1D24] font-medium';
     badge.textContent = res.altOptima ? 'Optimal · Alt.' : 'Optimal Solution';
     zEl.textContent = res.optimalZ.toStr(mode);
     noteEl.textContent = res.altOptima
       ? 'Alternate optimal solutions exist (a non-basic variable has zⱼ - cⱼ = 0).'
       : `${state.sense === 'max' ? 'Maximum' : 'Minimum'} reached in ${res.steps.length} tableau${res.steps.length === 1 ? '' : 's'}.`;
     gridEl.innerHTML = res.values.map((v, i) => `
-      <div class="rounded-2xl bg-white/10 border border-white/15 px-3 py-2.5 text-center">
-        <div class="text-[11px] font-mono-math text-purple-200/80">${formatVarName('x', i + 1)}</div>
-        <div class="text-base font-extrabold font-mono-math text-white mt-0.5">${v.toStr(mode)}</div>
+      <div class="rounded-xl bg-[#1D1A23] border border-[rgba(242,236,226,0.15)] px-3 py-2.5 text-center">
+        <div class="text-[11px] font-mono-math text-[rgba(242,236,226,0.60)]">${formatVarName('x', i + 1)}</div>
+        <div class="text-base font-bold font-mono-math text-[#F2ECE2] mt-0.5">${v.toStr(mode)}</div>
       </div>
     `).join('');
   } else if (res.status === 'needs_artificial' || res.status === 'dual_not_applicable' || res.status === 'sens_requires_max_le') {
-    badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-amber-300/20 text-amber-200 border border-amber-300/30';
+    badge.className = 'px-3 py-1 rounded-full font-mono-ui text-[11px] bg-[#231F29] text-[#F3B562] border border-[#F3B562]';
     badge.textContent = 'Switch Method';
     zEl.textContent = '—';
     noteEl.innerHTML = `${res.message}
       <div class="flex flex-wrap gap-2 mt-3">
-        <button type="button" id="sw-twophase" class="px-3 py-1.5 rounded-xl bg-white text-indigo-950 text-[11px] font-bold">Two-Phase</button>
-        <button type="button" id="sw-bigm" class="px-3 py-1.5 rounded-xl pill-glass text-white text-[11px] font-bold">Big-M</button>
+        <button type="button" id="sw-twophase" class="px-3 py-1.5 rounded-lg bg-[#F3B562] text-[#1F1D24] font-mono-ui text-[11px] font-medium">Two-Phase</button>
+        <button type="button" id="sw-bigm" class="px-3 py-1.5 rounded-lg pill-dark font-mono-ui text-[11px]">Big-M</button>
       </div>`;
     gridEl.innerHTML = '';
     document.getElementById('sw-twophase').addEventListener('click', () => { state.hasUserEdited = true; switchMethod('twophase'); });
     document.getElementById('sw-bigm').addEventListener('click', () => { state.hasUserEdited = true; switchMethod('bigm'); });
   } else if (res.status === 'unbounded') {
-    badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-amber-300/20 text-amber-200 border border-amber-300/30';
+    badge.className = 'px-3 py-1 rounded-full font-mono-ui text-[11px] bg-[#231F29] text-[#F3B562] border border-[#B8893E]';
     badge.textContent = 'Unbounded';
     zEl.textContent = state.sense === 'max' ? '+∞' : '-∞';
     noteEl.textContent = 'Objective improves indefinitely along an unbounded ray.';
     gridEl.innerHTML = '';
   } else if (res.status === 'infeasible') {
-    badge.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-rose-400/25 text-rose-200 border border-rose-300/35';
+    badge.className = 'px-3 py-1 rounded-full font-mono-ui text-[11px] bg-[#3B1F26] text-[#F7B6BE] border border-[#A84A5A]';
     badge.textContent = 'Infeasible';
     zEl.textContent = 'None';
     noteEl.textContent = 'No feasible point satisfies all constraints simultaneously.';
@@ -309,15 +309,15 @@ function renderSensitivitySection() {
   document.querySelectorAll('.stab-btn').forEach(btn => {
     const active = btn.dataset.stab === state.sensTab;
     btn.className = active
-      ? 'stab-btn px-3 py-1.5 rounded-xl text-xs font-bold midnight-card text-white shadow-sm transition'
-      : 'stab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-950/70 hover:bg-white transition';
+      ? 'stab-btn px-3 py-1.5 rounded-lg font-mono-ui text-xs bg-[#F3B562] text-[#1F1D24] font-medium transition'
+      : 'stab-btn px-3 py-1.5 rounded-lg font-mono-ui text-xs text-[rgba(242,236,226,0.65)] hover:text-[#F2ECE2] hover:bg-[#34303D] transition';
   });
 
   const res = state.result;
   const mode = state.numFormat;
   if (!res || res.status !== 'optimal' || !res.sensData) {
-    content.innerHTML = `<div class="rounded-2xl bg-amber-50/90 border border-amber-200 p-4 text-xs text-amber-900">
-      Solve a feasible <strong>MAX</strong> problem with all <strong>&le;</strong> constraints and RHS &ge; 0 to explore post-optimality ranges.
+    content.innerHTML = `<div class="rounded-xl bg-[#231F29] border border-[#B8893E] p-4 font-serif-editorial text-xs sm:text-sm text-[#F2ECE2]">
+      Solve a feasible <strong class="text-[#F3B562]">MAX</strong> problem with all <strong class="text-[#F3B562]">&le;</strong> constraints and RHS &ge; 0 to explore post-optimality ranges.
     </div>`;
     return;
   }
@@ -326,17 +326,17 @@ function renderSensitivitySection() {
 
   if (state.sensTab === 'rhs') {
     const rows = computeRhsRanges(sd).map(r => `
-      <tr class="border-t border-purple-100">
-        <td class="px-4 py-2.5 font-mono-math font-bold text-indigo-950">b${formatVarName('', r.idx)} (C${r.idx})</td>
-        <td class="px-4 py-2.5 font-mono-math text-center">${r.orig.toStr(mode)}</td>
-        <td class="px-4 py-2.5 font-mono-math text-center font-bold text-fuchsia-700">${r.shadow.toStr(mode)}</td>
-        <td class="px-4 py-2.5 font-mono-math text-center">[${fmtBound(r.lb, mode)}, ${fmtBound(r.ub, mode)}]</td>
-        <td class="px-4 py-2.5 font-mono-math text-center font-semibold text-indigo-950">[${fmtBound(r.minB, mode)}, ${fmtBound(r.maxB, mode)}]</td>
+      <tr class="border-t border-[rgba(242,236,226,0.12)]">
+        <td class="px-4 py-2.5 font-mono-math font-bold text-[#F2ECE2]">b${formatVarName('', r.idx)} (C${r.idx})</td>
+        <td class="px-4 py-2.5 font-mono-math text-center text-[rgba(242,236,226,0.85)]">${r.orig.toStr(mode)}</td>
+        <td class="px-4 py-2.5 font-mono-math text-center font-bold text-[#F3B562]">${r.shadow.toStr(mode)}</td>
+        <td class="px-4 py-2.5 font-mono-math text-center text-[rgba(242,236,226,0.85)]">[${fmtBound(r.lb, mode)}, ${fmtBound(r.ub, mode)}]</td>
+        <td class="px-4 py-2.5 font-mono-math text-center font-semibold text-[#F2ECE2]">[${fmtBound(r.minB, mode)}, ${fmtBound(r.maxB, mode)}]</td>
       </tr>`).join('');
     content.innerHTML = `
-      <div class="overflow-x-auto custom-scroll rounded-2xl border border-purple-100 bg-white/75">
+      <div class="overflow-x-auto custom-scroll rounded-xl border border-[rgba(242,236,226,0.15)] bg-[#231F29]">
         <table class="w-full text-xs">
-          <thead class="bg-purple-50/80 text-indigo-900">
+          <thead class="bg-[#1D1A23] text-[#F3B562] font-mono-ui">
             <tr>
               <th class="px-4 py-2.5 text-left">Constraint</th>
               <th class="px-4 py-2.5 text-center">Current b<sub>k</sub></th>
@@ -350,17 +350,17 @@ function renderSensitivitySection() {
       </div>`;
   } else if (state.sensTab === 'cost') {
     const rows = computeCostRanges(sd).map(r => `
-      <tr class="border-t border-purple-100">
-        <td class="px-4 py-2.5 font-mono-math font-bold text-indigo-950">${r.name}</td>
-        <td class="px-4 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.kind === 'Basic' ? 'bg-indigo-100 text-indigo-900' : 'bg-slate-100 text-slate-600'}">${r.kind}</span></td>
-        <td class="px-4 py-2.5 font-mono-math text-center">${r.orig.toStr(mode)}</td>
-        <td class="px-4 py-2.5 font-mono-math text-center">[${fmtBound(r.lb, mode)}, ${fmtBound(r.ub, mode)}]</td>
-        <td class="px-4 py-2.5 font-mono-math text-center font-semibold text-indigo-950">[${fmtBound(r.minC, mode)}, ${fmtBound(r.maxC, mode)}]</td>
+      <tr class="border-t border-[rgba(242,236,226,0.12)]">
+        <td class="px-4 py-2.5 font-mono-math font-bold text-[#F2ECE2]">${r.name}</td>
+        <td class="px-4 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full font-mono-ui text-[11px] ${r.kind === 'Basic' ? 'bg-[#F3B562] text-[#1F1D24] font-medium' : 'bg-[#34303D] text-[rgba(242,236,226,0.75)]'}">${r.kind}</span></td>
+        <td class="px-4 py-2.5 font-mono-math text-center text-[rgba(242,236,226,0.85)]">${r.orig.toStr(mode)}</td>
+        <td class="px-4 py-2.5 font-mono-math text-center text-[rgba(242,236,226,0.85)]">[${fmtBound(r.lb, mode)}, ${fmtBound(r.ub, mode)}]</td>
+        <td class="px-4 py-2.5 font-mono-math text-center font-semibold text-[#F2ECE2]">[${fmtBound(r.minC, mode)}, ${fmtBound(r.maxC, mode)}]</td>
       </tr>`).join('');
     content.innerHTML = `
-      <div class="overflow-x-auto custom-scroll rounded-2xl border border-purple-100 bg-white/75">
+      <div class="overflow-x-auto custom-scroll rounded-xl border border-[rgba(242,236,226,0.15)] bg-[#231F29]">
         <table class="w-full text-xs">
-          <thead class="bg-purple-50/80 text-indigo-900">
+          <thead class="bg-[#1D1A23] text-[#F3B562] font-mono-ui">
             <tr>
               <th class="px-4 py-2.5 text-left">Variable</th>
               <th class="px-4 py-2.5 text-center">Status</th>
@@ -379,19 +379,19 @@ function renderSensitivitySection() {
     const cOpts = sd.vars.map((v, i) => `<option value="${i + 1}" ${state.arkCol === i + 1 ? 'selected' : ''}>Col ${i + 1} (${v.name})</option>`).join('');
     const resArk = computeArkRange(sd, state.arkRow - 1, state.arkCol - 1);
     content.innerHTML = `
-      <div class="flex flex-wrap items-center gap-3 text-xs">
-        <label class="font-semibold text-indigo-950">Row r: <select id="ark-row" class="ml-1 rounded-xl border border-purple-200 bg-white px-2.5 py-1.5 font-bold">${rOpts}</select></label>
-        <label class="font-semibold text-indigo-950">Column k: <select id="ark-col" class="ml-1 rounded-xl border border-purple-200 bg-white px-2.5 py-1.5 font-bold">${cOpts}</select></label>
+      <div class="flex flex-wrap items-center gap-3 font-mono-ui text-xs">
+        <label class="text-[#F2ECE2]">Row r: <select id="ark-row" class="ml-1 rounded-lg border border-[rgba(242,236,226,0.25)] bg-[#231F29] text-[#F2ECE2] px-2.5 py-1.5 font-medium">${rOpts}</select></label>
+        <label class="text-[#F2ECE2]">Column k: <select id="ark-col" class="ml-1 rounded-lg border border-[rgba(242,236,226,0.25)] bg-[#231F29] text-[#F2ECE2] px-2.5 py-1.5 font-medium">${cOpts}</select></label>
       </div>
-      <div class="rounded-2xl bg-white/80 border border-purple-100 p-4 text-xs space-y-2 font-mono-math">
+      <div class="rounded-xl bg-[#231F29] border border-[rgba(242,236,226,0.15)] p-4 text-xs space-y-2 font-mono-math text-[#F2ECE2]">
         ${resArk.isBasic ? `
-          <div class="font-sans font-bold text-indigo-950">${sd.vars[state.arkCol - 1].name} is BASIC (Sherman-Morrison exact bounds):</div>
+          <div class="font-serif-editorial font-medium text-sm text-[#F2ECE2]">${sd.vars[state.arkCol - 1].name} is BASIC (Sherman-Morrison exact bounds):</div>
           <div>Feasibility : ${fmtBound(resArk.lb_f, mode)} &le; &Delta;a &le; ${fmtBound(resArk.ub_f, mode)}</div>
           <div>Optimality  : ${fmtBound(resArk.lb_o, mode)} &le; &Delta;a &le; ${fmtBound(resArk.ub_o, mode)}</div>
-          <div class="font-bold text-fuchsia-700 pt-1">Both hold   : ${fmtBound(resArk.lb_both, mode)} &le; &Delta;a &le; ${fmtBound(resArk.ub_both, mode)}</div>
+          <div class="font-bold text-[#F3B562] pt-1">Both hold   : ${fmtBound(resArk.lb_both, mode)} &le; &Delta;a &le; ${fmtBound(resArk.ub_both, mode)}</div>
         ` : `
-          <div class="font-sans font-bold text-indigo-950">${sd.vars[state.arkCol - 1].name} is NON-BASIC (optimality condition only):</div>
-          <div class="font-bold text-fuchsia-700">${fmtBound(resArk.lb, mode)} &le; &Delta;a &le; ${fmtBound(resArk.ub, mode)}</div>
+          <div class="font-serif-editorial font-medium text-sm text-[#F2ECE2]">${sd.vars[state.arkCol - 1].name} is NON-BASIC (optimality condition only):</div>
+          <div class="font-bold text-[#F3B562]">${fmtBound(resArk.lb, mode)} &le; &Delta;a &le; ${fmtBound(resArk.ub, mode)}</div>
         `}
       </div>`;
     document.getElementById('ark-row').addEventListener('change', e => { state.arkRow = parseInt(e.target.value, 10); renderSensitivitySection(); });
@@ -401,28 +401,28 @@ function renderSensitivitySection() {
     state.addVarCoeffs.length = sd.m;
     const addRes = runAddVariable(sd, state.addVarCoeffs, state.addVarCost);
     const inpRows = state.addVarCoeffs.map((val, i) => `
-      <label class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-900">
+      <label class="inline-flex items-center gap-1 font-mono-ui text-xs text-[rgba(242,236,226,0.85)]">
         a<sub>${i + 1},new</sub>
-        <input type="number" step="any" data-ai="${i}" value="${val}" class="add-a-inp w-16 px-2 py-1 rounded-xl border border-purple-200 bg-white font-mono-math text-center" />
+        <input type="number" step="any" data-ai="${i}" value="${val}" class="add-a-inp w-16 px-2 py-1 rounded-lg border border-[rgba(242,236,226,0.22)] bg-[#1D1A23] text-[#F2ECE2] font-mono-math text-center" />
       </label>`).join('');
     content.innerHTML = `
       <div class="flex flex-wrap items-center gap-3">
-        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-950">
+        <label class="inline-flex items-center gap-1.5 font-mono-ui text-xs text-[#F2ECE2]">
           Cost c<sub>new</sub>
-          <input id="add-c-inp" type="number" step="any" value="${state.addVarCost}" class="w-16 px-2 py-1 rounded-xl border border-purple-200 bg-white font-mono-math text-center" />
+          <input id="add-c-inp" type="number" step="any" value="${state.addVarCost}" class="w-16 px-2 py-1 rounded-lg border border-[rgba(242,236,226,0.22)] bg-[#1D1A23] text-[#F2ECE2] font-mono-math text-center" />
         </label>
         ${inpRows}
-        <button id="btn-run-addvar" type="button" class="sunset-btn px-4 py-1.5 rounded-xl text-white text-xs font-bold">Evaluate New Variable</button>
+        <button id="btn-run-addvar" type="button" class="gold-btn px-4 py-1.5 rounded-lg font-mono-ui text-xs font-medium">Evaluate New Variable</button>
       </div>
-      <div class="rounded-2xl bg-white/80 border border-purple-100 p-4 text-xs space-y-2 font-mono-math">
+      <div class="rounded-xl bg-[#231F29] border border-[rgba(242,236,226,0.15)] p-4 text-xs space-y-2 font-mono-math text-[#F2ECE2]">
         <div>y_new = B⁻¹ · a_new = [ ${addRes.yNew.map(v => v.toStr(mode)).join(', ')} ]</div>
-        <div>z_new - c_new = <span class="font-bold text-fuchsia-700">${addRes.zcNew.toStr(mode)}</span></div>
+        <div>z_new - c_new = <span class="font-bold text-[#F3B562]">${addRes.zcNew.toStr(mode)}</span></div>
         ${addRes.staysOptimal
-          ? `<div class="font-sans text-emerald-700 font-semibold pt-1">z_new - c_new &ge; 0: Current basis stays optimal (x_new = 0).</div>`
+          ? `<div class="font-serif-editorial text-[#8CE0B3] pt-1">z_new - c_new &ge; 0: Current basis stays optimal (x_new = 0).</div>`
           : addRes.status === 'optimal'
-            ? `<div class="font-sans text-indigo-950 font-semibold pt-1">Basis updated! New Optimal Z* = <span class="font-mono-math font-bold text-fuchsia-700">${addRes.newZ.toStr(mode)}</span></div>
+            ? `<div class="font-serif-editorial text-[#F2ECE2] pt-1">Basis updated! New Optimal Z* = <span class="font-mono-math font-bold text-[#F3B562]">${addRes.newZ.toStr(mode)}</span></div>
                <div>${addRes.vals.map((v, i) => `${i < sd.n ? formatVarName('x', i + 1) : 'x_new'} = ${v.toStr(mode)}`).join('  |  ')}</div>`
-            : `<div class="font-sans text-amber-700 font-semibold pt-1">Adding this variable makes the problem unbounded.</div>`
+            : `<div class="font-serif-editorial text-[#F3B562] pt-1">Adding this variable makes the problem unbounded.</div>`
         }
       </div>`;
     document.getElementById('btn-run-addvar').addEventListener('click', () => {
@@ -437,18 +437,18 @@ function renderSensitivitySection() {
     const vOpts = sd.vars.map((v, i) => `<option value="${i + 1}" ${state.delVarIdx === i + 1 ? 'selected' : ''}>${v.name}</option>`).join('');
     const delRes = runDeleteVariable(sd, state.delVarIdx - 1);
     content.innerHTML = `
-      <div class="flex flex-wrap items-center gap-3 text-xs">
-        <label class="font-semibold text-indigo-950">Variable to delete:
-          <select id="del-var-sel" class="ml-1 rounded-xl border border-purple-200 bg-white px-3 py-1.5 font-bold">${vOpts}</select>
+      <div class="flex flex-wrap items-center gap-3 font-mono-ui text-xs">
+        <label class="text-[#F2ECE2]">Variable to delete:
+          <select id="del-var-sel" class="ml-1 rounded-lg border border-[rgba(242,236,226,0.25)] bg-[#231F29] text-[#F2ECE2] px-3 py-1.5 font-medium">${vOpts}</select>
         </label>
-        <span class="text-indigo-900/60">(Uses exact symbolic -M penalty)</span>
+        <span class="text-[rgba(242,236,226,0.55)]">(Uses exact symbolic -M penalty)</span>
       </div>
-      <div class="rounded-2xl bg-white/80 border border-purple-100 p-4 text-xs space-y-1.5">
+      <div class="rounded-xl bg-[#231F29] border border-[rgba(242,236,226,0.15)] p-4 text-xs space-y-1.5 text-[#F2ECE2]">
         ${delRes.nonBasic
-          ? `<div class="text-emerald-700 font-semibold">${sd.vars[state.delVarIdx - 1].name} is non-basic (= 0): deleting it does not change the optimal solution.</div>`
+          ? `<div class="text-[#8CE0B3] font-medium">${sd.vars[state.delVarIdx - 1].name} is non-basic (= 0): deleting it does not change the optimal solution.</div>`
           : delRes.infeasible
-            ? `<div class="text-rose-700 font-semibold">No feasible solution exists without ${sd.vars[state.delVarIdx - 1].name} (remains positive even with -M penalty).</div>`
-            : `<div class="text-indigo-950 font-semibold">Re-optimized without ${sd.vars[state.delVarIdx - 1].name}: New Optimal Z* = <span class="font-mono-math font-bold text-fuchsia-700">${delRes.newZ.toStr(mode)}</span></div>
+            ? `<div class="text-[#F7B6BE] font-medium">No feasible solution exists without ${sd.vars[state.delVarIdx - 1].name} (remains positive even with -M penalty).</div>`
+            : `<div class="text-[#F2ECE2] font-medium">Re-optimized without ${sd.vars[state.delVarIdx - 1].name}: New Optimal Z* = <span class="font-mono-math font-bold text-[#F3B562]">${delRes.newZ.toStr(mode)}</span></div>
                <div class="font-mono-math pt-1">${delRes.vals.map((v, i) => i === state.delVarIdx - 1 ? '' : `${formatVarName('x', i + 1)} = ${v.toStr(mode)}`).filter(Boolean).join('  |  ')}</div>`
         }
       </div>`;
@@ -466,8 +466,8 @@ function buildTableauHTML(step) {
   let cjHeaders = '', varHeaders = '';
   for (let j = 0; j < cols; j++) {
     const isEnter = j === step.enterCol;
-    cjHeaders += `<th class="px-3 py-1.5 text-center font-mono-math text-xs font-semibold text-fuchsia-700 ${isEnter ? 'bg-purple-100/80' : 'bg-white/60'}">${step.costs[j].toStr(mode)}</th>`;
-    varHeaders += `<th class="px-3 py-2 text-center font-mono-math text-xs font-extrabold ${isEnter ? 'bg-purple-200/70 text-indigo-950' : 'bg-purple-50/70 text-indigo-900'}">${step.vars[j].name}</th>`;
+    cjHeaders += `<th class="px-3 py-1.5 text-center font-mono-math text-xs font-semibold text-[#F3B562] ${isEnter ? 'bg-[rgba(243,181,98,0.12)]' : 'bg-[#1D1A23]'}">${step.costs[j].toStr(mode)}</th>`;
+    varHeaders += `<th class="px-3 py-2 text-center font-mono-math text-xs font-bold ${isEnter ? 'bg-[rgba(243,181,98,0.22)] text-[#F3B562]' : 'bg-[#231F29] text-[#F2ECE2]'}">${step.vars[j].name}</th>`;
   }
 
   let bodyRows = '';
@@ -477,7 +477,7 @@ function buildTableauHTML(step) {
     let cells = '';
     for (let j = 0; j < cols; j++) {
       const isEnter = j === step.enterCol;
-      let cls = 'px-3 py-2 text-center font-mono-math text-xs border-t border-purple-100';
+      let cls = 'px-3 py-2 text-center font-mono-math text-xs border-t border-[rgba(242,236,226,0.12)] text-[#F2ECE2]';
       if (isLeave && isEnter) cls += ' pivot-elem';
       else if (isLeave) cls += ' pivot-row';
       else if (isEnter) cls += ' pivot-col';
@@ -486,53 +486,53 @@ function buildTableauHTML(step) {
     const ratioStr = step.ratios[i] !== null ? step.ratios[i].toStr(mode) : '—';
     bodyRows += `
       <tr>
-        <td class="px-3 py-2 text-center font-mono-math text-xs text-indigo-900/70 border-t border-purple-100 ${isLeave ? 'pivot-row' : 'bg-white/40'}">${step.costs[bIdx].toStr(mode)}</td>
-        <td class="px-3 py-2 text-center font-mono-math text-xs font-extrabold text-indigo-950 border-t border-purple-100 ${isLeave ? 'pivot-row' : 'bg-white/40'}">${step.vars[bIdx].name}</td>
+        <td class="px-3 py-2 text-center font-mono-math text-xs text-[rgba(242,236,226,0.70)] border-t border-[rgba(242,236,226,0.12)] ${isLeave ? 'pivot-row' : 'bg-[#1F1C26]'}">${step.costs[bIdx].toStr(mode)}</td>
+        <td class="px-3 py-2 text-center font-mono-math text-xs font-bold text-[#F2ECE2] border-t border-[rgba(242,236,226,0.12)] ${isLeave ? 'pivot-row' : 'bg-[#1F1C26]'}">${step.vars[bIdx].name}</td>
         ${cells}
-        <td class="px-3 py-2 text-center font-mono-math text-xs font-bold text-indigo-950 border-t border-purple-100 ${isLeave ? 'pivot-row' : 'bg-white/50'}">${step.rhs[i].toStr(mode)}</td>
-        <td class="px-3 py-2 text-center font-mono-math text-xs text-indigo-900/60 border-t border-purple-100 ${isLeave ? 'pivot-row font-bold text-orange-900' : ''}">${ratioStr}</td>
+        <td class="px-3 py-2 text-center font-mono-math text-xs font-bold text-[#F2ECE2] border-t border-[rgba(242,236,226,0.12)] ${isLeave ? 'pivot-row' : 'bg-[#231F29]'}">${step.rhs[i].toStr(mode)}</td>
+        <td class="px-3 py-2 text-center font-mono-math text-xs border-t border-[rgba(242,236,226,0.12)] ${isLeave ? 'pivot-row font-bold text-[#F3B562]' : 'text-[rgba(242,236,226,0.55)]'}">${ratioStr}</td>
       </tr>`;
   }
 
   let zcCells = '';
   for (let j = 0; j < cols; j++) {
     const isEnter = j === step.enterCol;
-    zcCells += `<td class="px-3 py-2 text-center font-mono-math text-xs font-extrabold border-t-2 border-purple-200 ${isEnter ? 'bg-purple-200/60 text-indigo-950' : 'bg-purple-50/50 text-indigo-950'}">${step.zc[j].toStr(mode)}</td>`;
+    zcCells += `<td class="px-3 py-2 text-center font-mono-math text-xs font-bold border-t border-[rgba(184,137,62,0.45)] ${isEnter ? 'bg-[rgba(243,181,98,0.22)] text-[#F3B562]' : 'bg-[#231F29] text-[#F2ECE2]'}">${step.zc[j].toStr(mode)}</td>`;
   }
 
   return `
-    <div class="rounded-2xl border border-purple-100 bg-white/75 overflow-hidden shadow-sm">
-      <div class="bg-gradient-to-r from-purple-50/90 to-pink-50/90 px-4 py-2.5 border-b border-purple-100 flex flex-wrap items-center justify-between gap-2">
+    <div class="rounded-xl border border-[rgba(242,236,226,0.15)] bg-[#1D1A23] overflow-hidden shadow-lg">
+      <div class="bg-[#231F29] px-4 py-2.5 border-b border-[rgba(242,236,226,0.15)] flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-lg midnight-card text-white text-[11px] font-bold">${step.phase}</span>
-          <span class="text-xs font-extrabold text-indigo-950">Iteration ${step.iteration}</span>
+          <span class="px-2.5 py-0.5 rounded bg-[#F3B562] text-[#1F1D24] font-mono-ui text-[11px] font-medium">${step.phase}</span>
+          <span class="font-mono-ui text-xs font-medium text-[#F2ECE2]">Iteration ${step.iteration}</span>
         </div>
-        <span class="text-xs text-indigo-900/75 font-medium">${step.explanation}</span>
+        <span class="font-serif-editorial italic text-xs sm:text-sm text-[rgba(242,236,226,0.72)]">${step.explanation}</span>
       </div>
       <div class="overflow-x-auto custom-scroll">
         <table class="w-full border-collapse">
           <thead>
             <tr>
-              <th colspan="2" class="px-3 py-1.5 text-right text-[11px] font-bold uppercase text-purple-400 bg-white/60">cⱼ &rarr;</th>
+              <th colspan="2" class="px-3 py-1.5 text-right font-mono-ui text-[11px] uppercase text-[rgba(242,236,226,0.55)] bg-[#1D1A23]">cⱼ &rarr;</th>
               ${cjHeaders}
-              <th class="px-3 py-1.5 bg-white/60"></th>
-              <th class="px-3 py-1.5 bg-white/60"></th>
+              <th class="px-3 py-1.5 bg-[#1D1A23]"></th>
+              <th class="px-3 py-1.5 bg-[#1D1A23]"></th>
             </tr>
-            <tr class="border-t border-purple-100">
-              <th class="px-3 py-2 text-center text-xs font-bold text-indigo-900/70 bg-purple-50/70">cʙ</th>
-              <th class="px-3 py-2 text-center text-xs font-extrabold text-indigo-950 bg-purple-50/70">Basis</th>
+            <tr class="border-t border-[rgba(242,236,226,0.12)]">
+              <th class="px-3 py-2 text-center font-mono-ui text-xs text-[rgba(242,236,226,0.65)] bg-[#231F29]">cʙ</th>
+              <th class="px-3 py-2 text-center font-mono-ui text-xs text-[#F2ECE2] bg-[#231F29]">Basis</th>
               ${varHeaders}
-              <th class="px-3 py-2 text-center text-xs font-extrabold text-indigo-950 bg-purple-50/70">xʙ (RHS)</th>
-              <th class="px-3 py-2 text-center text-xs font-bold text-indigo-900/70 bg-purple-50/70">Ratio</th>
+              <th class="px-3 py-2 text-center font-mono-ui text-xs text-[#F2ECE2] bg-[#231F29]">xʙ (RHS)</th>
+              <th class="px-3 py-2 text-center font-mono-ui text-xs text-[rgba(242,236,226,0.65)] bg-[#231F29]">Ratio</th>
             </tr>
           </thead>
           <tbody>
             ${bodyRows}
             <tr>
-              <td colspan="2" class="px-3 py-2 text-right font-mono-math text-xs font-extrabold text-indigo-950 border-t-2 border-purple-200 bg-purple-50/50">${step.rowLabel}</td>
+              <td colspan="2" class="px-3 py-2 text-right font-mono-math text-xs font-bold text-[#F3B562] border-t border-[rgba(184,137,62,0.45)] bg-[#231F29]">${step.rowLabel}</td>
               ${zcCells}
-              <td class="px-3 py-2 text-center font-mono-math text-xs font-extrabold text-fuchsia-700 border-t-2 border-purple-200 bg-fuchsia-50/70">${step.zVal.toStr(mode)}</td>
-              <td class="px-3 py-2 text-center text-[10px] font-semibold text-indigo-900/60 border-t-2 border-purple-200 bg-purple-50/50">${step.optRule}</td>
+              <td class="px-3 py-2 text-center font-mono-math text-xs font-bold text-[#F3B562] border-t border-[rgba(184,137,62,0.45)] bg-[#2A2631]">${step.zVal.toStr(mode)}</td>
+              <td class="px-3 py-2 text-center font-mono-ui text-[10px] text-[rgba(242,236,226,0.55)] border-t border-[rgba(184,137,62,0.45)] bg-[#231F29]">${step.optRule}</td>
             </tr>
           </tbody>
         </table>
@@ -551,7 +551,7 @@ function renderTableaus() {
 
   if (!res || !res.steps.length) {
     notesEl.classList.add('hidden');
-    container.innerHTML = `<div class="text-xs text-indigo-900/60 py-6 text-center">${
+    container.innerHTML = `<div class="font-serif-editorial text-xs sm:text-sm text-[rgba(242,236,226,0.60)] py-6 text-center">${
       res ? 'No tableaus to display for the current configuration.' : 'Enter your model above and click Solve Model to view step-by-step tableaus.'
     }</div>`;
     stepControls.classList.add('hidden');
@@ -636,7 +636,7 @@ function renderConclusion() {
   }
 
   box.classList.remove('hidden');
-  let badgeCls = 'bg-emerald-400/20 text-emerald-200 border-emerald-300/30';
+  let badgeCls = 'bg-[#F3B562] text-[#1F1D24] border-[#F3B562]';
   let badgeText = 'Optimal Solution';
   let summaryText = '';
   let varsHtml = '';
@@ -649,35 +649,35 @@ function renderConclusion() {
       : `${optLabel} value Z* = ${res.optimalZ.toStr(mode)} reached in ${res.steps.length} tableau${res.steps.length === 1 ? '' : 's'}.`;
     varsHtml = `
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <span class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 font-mono-math text-xs font-extrabold text-amber-200">
+        <span class="px-3 py-1.5 rounded-lg bg-[#F3B562] font-mono-math text-xs font-bold text-[#1F1D24]">
           Z* = ${res.optimalZ.toStr(mode)}
         </span>
         ${res.values.map((v, i) => `
-          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-mono-math text-xs font-bold text-white">
+          <span class="px-3 py-1.5 rounded-lg bg-[#1D1A23] border border-[rgba(242,236,226,0.18)] font-mono-math text-xs font-bold text-[#F2ECE2]">
             ${formatVarName('x', i + 1)} = ${v.toStr(mode)}
           </span>
         `).join('')}
       </div>`;
   } else if (res.status === 'unbounded') {
-    badgeCls = 'bg-amber-300/20 text-amber-200 border-amber-300/30';
+    badgeCls = 'bg-[#231F29] text-[#F3B562] border-[#B8893E]';
     badgeText = 'Unbounded';
     summaryText = `The objective improves indefinitely (${state.sense === 'max' ? '+∞' : '-∞'}) along an unbounded ray.`;
   } else if (res.status === 'infeasible') {
-    badgeCls = 'bg-rose-400/25 text-rose-200 border-rose-300/35';
+    badgeCls = 'bg-[#3B1F26] text-[#F7B6BE] border-[#A84A5A]';
     badgeText = 'Infeasible';
     summaryText = 'No feasible solution satisfies all constraints simultaneously.';
   } else {
-    badgeCls = 'bg-amber-300/20 text-amber-200 border-amber-300/30';
+    badgeCls = 'bg-[#231F29] text-[#F3B562] border-[#F3B562]';
     badgeText = 'Action Needed';
     summaryText = res.message || 'Switch solver method to continue.';
   }
 
   box.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="text-xs font-bold uppercase tracking-wider text-purple-200/80">Conclusion</div>
-      <span class="px-3 py-1 rounded-full text-[11px] font-bold border ${badgeCls}">${badgeText}</span>
+      <div class="font-mono-ui text-xs uppercase tracking-wider text-[rgba(242,236,226,0.60)]">Conclusion</div>
+      <span class="px-3 py-1 rounded-full font-mono-ui text-[11px] font-medium border ${badgeCls}">${badgeText}</span>
     </div>
-    <p class="text-sm font-medium text-white/95 leading-relaxed">${summaryText}</p>
+    <p class="font-serif-editorial text-sm sm:text-base text-[#F2ECE2] leading-relaxed">${summaryText}</p>
     ${varsHtml}
   `;
 }
@@ -787,31 +787,57 @@ document.getElementById('btn-clear').addEventListener('click', () => {
 
 document.getElementById('fmt-frac').addEventListener('click', () => {
   state.numFormat = 'frac';
-  document.getElementById('fmt-frac').className = 'px-2.5 py-1 rounded-lg bg-white text-indigo-950 shadow-sm transition';
-  document.getElementById('fmt-dec').className = 'px-2.5 py-1 rounded-lg text-white/80 hover:text-white transition';
+  document.getElementById('fmt-frac').className = 'px-2.5 py-1 rounded-md bg-[#F3B562] text-[#1F1D24] font-medium transition';
+  document.getElementById('fmt-dec').className = 'px-2.5 py-1 rounded-md text-[rgba(242,236,226,0.65)] hover:text-[#F2ECE2] transition';
   renderAllViews();
 });
 
 document.getElementById('fmt-dec').addEventListener('click', () => {
   state.numFormat = 'dec';
-  document.getElementById('fmt-dec').className = 'px-2.5 py-1 rounded-lg bg-white text-indigo-950 shadow-sm transition';
-  document.getElementById('fmt-frac').className = 'px-2.5 py-1 rounded-lg text-white/80 hover:text-white transition';
+  document.getElementById('fmt-dec').className = 'px-2.5 py-1 rounded-md bg-[#F3B562] text-[#1F1D24] font-medium transition';
+  document.getElementById('fmt-frac').className = 'px-2.5 py-1 rounded-md text-[rgba(242,236,226,0.65)] hover:text-[#F2ECE2] transition';
   renderAllViews();
 });
 
 document.getElementById('view-step').addEventListener('click', () => {
   state.viewMode = 'step';
-  document.getElementById('view-step').className = 'px-3 py-1 rounded-lg bg-indigo-950 text-white shadow-sm transition';
-  document.getElementById('view-all').className = 'px-3 py-1 rounded-lg text-indigo-900/70 hover:text-indigo-950 transition';
+  document.getElementById('view-step').className = 'px-3 py-1 rounded-md bg-[#F3B562] text-[#1F1D24] font-medium transition';
+  document.getElementById('view-all').className = 'px-3 py-1 rounded-md text-[rgba(242,236,226,0.65)] hover:text-[#F2ECE2] transition';
   renderTableaus();
 });
 
 document.getElementById('view-all').addEventListener('click', () => {
   state.viewMode = 'all';
-  document.getElementById('view-all').className = 'px-3 py-1 rounded-lg bg-indigo-950 text-white shadow-sm transition';
-  document.getElementById('view-step').className = 'px-3 py-1 rounded-lg text-indigo-900/70 hover:text-indigo-950 transition';
+  document.getElementById('view-all').className = 'px-3 py-1 rounded-md bg-[#F3B562] text-[#1F1D24] font-medium transition';
+  document.getElementById('view-step').className = 'px-3 py-1 rounded-md text-[rgba(242,236,226,0.65)] hover:text-[#F2ECE2] transition';
   renderTableaus();
 });
+
+const saveBtn = document.getElementById('btn-save-model');
+if (saveBtn) {
+  saveBtn.addEventListener('click', () => {
+    const prob = getNumericProblem();
+    const entry = {
+      name: `${METHOD_META[state.method].label} (${prob.sense.toUpperCase()})`,
+      method: state.method,
+      sense: prob.sense,
+      numVars: prob.numVars,
+      numCons: prob.constraints.length,
+      obj: prob.objCoeffs,
+      constraints: prob.constraints,
+      savedAt: Date.now()
+    };
+    try {
+      const existing = JSON.parse(localStorage.getItem('simplexdeck_saved_models') || '[]');
+      const list = Array.isArray(existing) ? existing : [];
+      list.unshift(entry);
+      localStorage.setItem('simplexdeck_saved_models', JSON.stringify(list.slice(0, 12)));
+      showToast('Model saved to Presets & Saved drawer!');
+    } catch {
+      showToast('Could not save model to browser storage.');
+    }
+  });
+}
 
 document.getElementById('btn-prev').addEventListener('click', () => {
   if (state.currentStep > 0) { state.currentStep--; renderTableaus(); }
@@ -834,5 +860,32 @@ if (window.location.protocol === 'file:') {
   document.querySelectorAll('[data-home-link="true"]').forEach(a => { a.href = './index.html'; });
 }
 
-// Boot on the subpage's method with prefilled default example
-switchMethod(detectMethodFromLocation(), false);
+// Boot on the subpage's method (or pending preset/saved model from Gallery drawer)
+(function bootSolver() {
+  let pending = null;
+  try {
+    const raw = sessionStorage.getItem('simplexdeck_pending_model');
+    if (raw) {
+      pending = JSON.parse(raw);
+      sessionStorage.removeItem('simplexdeck_pending_model');
+    }
+  } catch {
+    pending = null;
+  }
+
+  const routeMethod = detectMethodFromLocation();
+  if (pending && Array.isArray(pending.obj) && Array.isArray(pending.constraints)) {
+    state.method = pending.method || routeMethod;
+    state.sense = pending.sense || 'max';
+    state.numVars = pending.numVars || pending.obj.length || 2;
+    state.numCons = pending.numCons || pending.constraints.length || 2;
+    state.obj = pending.obj.slice();
+    state.constraints = pending.constraints.map(c => ({ coeffs: c.coeffs.slice(), op: c.op, rhs: c.rhs }));
+    state.hasUserEdited = true;
+    renderFormInputs();
+    renderMethodTabs();
+    runAndRender();
+  } else {
+    switchMethod(routeMethod, false);
+  }
+})();
